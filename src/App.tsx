@@ -6,7 +6,8 @@ import { LibraryPage } from './pages/LibraryPage';
 import { GamePage } from './pages/GamePage';
 import { GameFormPage } from './pages/GameFormPage';
 import { PlaysPage } from './pages/PlaysPage';
-import { NewPlayPage } from './pages/NewPlayPage';
+import { PlayFormPage } from './pages/PlayFormPage';
+import { PlayPage } from './pages/PlayPage';
 import { StatsPage } from './pages/StatsPage';
 import { PlayersPage } from './pages/PlayersPage';
 import { SettingsPage } from './pages/SettingsPage';
@@ -26,7 +27,9 @@ export default function App() {
         <Route path="jeux/:id" element={<GamePage />} />
         <Route path="jeux/:id/modifier" element={<GameFormPage key="edit" />} />
         <Route path="parties" element={<PlaysPage />} />
-        <Route path="parties/nouvelle" element={<NewPlayPage />} />
+        <Route path="parties/nouvelle" element={<PlayFormPage key="new" />} />
+        <Route path="parties/:id" element={<PlayPage />} />
+        <Route path="parties/:id/modifier" element={<PlayFormPage key="edit" />} />
         <Route path="stats" element={<StatsPage />} />
         <Route path="joueurs" element={<PlayersPage />} />
         <Route path="parametres" element={<SettingsPage />} />
