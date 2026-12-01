@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import type { ComponentType, SVGProps } from 'react';
 import { ChartIcon, DiceIcon, LibraryIcon, MenuIcon, PlusIcon, SettingsIcon, UsersIcon } from './Icons';
 import { StatusBanner } from './StatusBanner';
@@ -10,10 +10,12 @@ interface NavItem {
   label: string;
   icon: ComponentType<SVGProps<SVGSVGElement>>;
   end?: boolean;
+  /** Préfixe d'URL qui active aussi cet onglet (ex. fiches jeu sous /jeux). */
+  also?: string;
 }
 
 const desktopNav: NavItem[] = [
-  { to: '/', label: 'Ludothèque', icon: LibraryIcon, end: true },
+  { to: '/', label: 'Ludothèque', icon: LibraryIcon, end: true, also: '/jeux' },
   { to: '/parties', label: 'Parties', icon: DiceIcon, end: true },
   { to: '/stats', label: 'Stats', icon: ChartIcon },
   { to: '/joueurs', label: 'Joueurs', icon: UsersIcon },
@@ -21,7 +23,7 @@ const desktopNav: NavItem[] = [
 ];
 
 const mobileNav: NavItem[] = [
-  { to: '/', label: 'Ludothèque', icon: LibraryIcon, end: true },
+  { to: '/', label: 'Ludothèque', icon: LibraryIcon, end: true, also: '/jeux' },
   { to: '/parties', label: 'Parties', icon: DiceIcon, end: true },
   { to: '/parties/nouvelle', label: 'Nouvelle', icon: PlusIcon },
   { to: '/stats', label: 'Stats', icon: ChartIcon },
@@ -30,6 +32,8 @@ const mobileNav: NavItem[] = [
 
 export function Layout() {
   const kind = useData((s) => s.store.kind);
+  const { pathname } = useLocation();
+  const active = (isActive: boolean, also?: string) => isActive || (!!also && pathname.startsWith(also));
 
   return (
     <div className="min-h-dvh md:flex">
@@ -47,14 +51,14 @@ export function Layout() {
           Nouvelle partie
         </NavLink>
         <nav className="flex flex-col gap-1">
-          {desktopNav.map(({ to, label, icon: Icon, end }) => (
+          {desktopNav.map(({ to, label, icon: Icon, end, also }) => (
             <NavLink
               key={to}
               to={to}
               end={end}
               className={({ isActive }) =>
                 `flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition ${
-                  isActive ? 'bg-indigo-50 text-indigo-700' : 'text-stone-600 hover:bg-stone-100'
+                  active(isActive, also) ? 'bg-indigo-50 text-indigo-700' : 'text-stone-600 hover:bg-stone-100'
                 }`
               }
             >
@@ -87,7 +91,7 @@ export function Layout() {
       {/* Barre d'onglets (mobile) */}
       <nav className="fixed inset-x-0 bottom-0 z-10 border-t border-stone-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
         <ul className="grid grid-cols-5">
-          {mobileNav.map(({ to, label, icon: Icon, end }) => {
+          {mobileNav.map(({ to, label, icon: Icon, end, also }) => {
             const primary = to === '/parties/nouvelle';
             return (
               <li key={to}>
@@ -97,7 +101,7 @@ export function Layout() {
                   aria-label={primary ? 'Nouvelle partie' : undefined}
                   className={({ isActive }) =>
                     `flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium ${
-                      isActive ? 'text-indigo-700' : 'text-stone-500'
+                      active(isActive, also) ? 'text-indigo-700' : 'text-stone-500'
                     }`
                   }
                 >

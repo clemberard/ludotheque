@@ -1,4 +1,10 @@
-import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from 'react';
+import type {
+  ButtonHTMLAttributes,
+  InputHTMLAttributes,
+  ReactNode,
+  SelectHTMLAttributes,
+  TextareaHTMLAttributes,
+} from 'react';
 
 export function Section({ title, description, children }: { title: string; description?: ReactNode; children: ReactNode }) {
   return (
@@ -29,16 +35,91 @@ export function Button({ variant = 'secondary', className = '', ...props }: Butt
   );
 }
 
-export function Field({ label, hint, ...props }: InputHTMLAttributes<HTMLInputElement> & { label: string; hint?: ReactNode }) {
+const controlClass = (error?: string) =>
+  `mt-1 block w-full rounded-lg border bg-white px-3 py-2 text-base shadow-xs outline-none placeholder:text-stone-400 focus:ring-2 sm:text-sm ${
+    error ? 'border-red-400 focus:border-red-500 focus:ring-red-500/20' : 'border-stone-300 focus:border-indigo-500 focus:ring-indigo-500/20'
+  }`;
+
+function FieldFooter({ hint, error }: { hint?: ReactNode; error?: string }) {
+  if (error) return <span className="mt-1 block text-xs text-red-700">{error}</span>;
+  if (hint) return <span className="mt-1 block text-xs text-stone-500">{hint}</span>;
+  return null;
+}
+
+interface FieldExtras {
+  label: string;
+  hint?: ReactNode;
+  error?: string;
+}
+
+export function Field({ label, hint, error, className = '', ...props }: InputHTMLAttributes<HTMLInputElement> & FieldExtras) {
   return (
-    <label className="block">
+    <label className={`block ${className}`}>
       <span className="text-sm font-medium">{label}</span>
-      <input
-        className="mt-1 block w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-base shadow-xs outline-none placeholder:text-stone-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 sm:text-sm"
-        {...props}
-      />
-      {hint && <span className="mt-1 block text-xs text-stone-500">{hint}</span>}
+      <input className={controlClass(error)} aria-invalid={!!error} {...props} />
+      <FieldFooter hint={hint} error={error} />
     </label>
+  );
+}
+
+export function SelectField({
+  label,
+  hint,
+  error,
+  className = '',
+  children,
+  ...props
+}: SelectHTMLAttributes<HTMLSelectElement> & FieldExtras) {
+  return (
+    <label className={`block ${className}`}>
+      <span className="text-sm font-medium">{label}</span>
+      <select className={controlClass(error)} aria-invalid={!!error} {...props}>
+        {children}
+      </select>
+      <FieldFooter hint={hint} error={error} />
+    </label>
+  );
+}
+
+export function TextAreaField({ label, hint, error, className = '', ...props }: TextareaHTMLAttributes<HTMLTextAreaElement> & FieldExtras) {
+  return (
+    <label className={`block ${className}`}>
+      <span className="text-sm font-medium">{label}</span>
+      <textarea className={controlClass(error)} rows={3} aria-invalid={!!error} {...props} />
+      <FieldFooter hint={hint} error={error} />
+    </label>
+  );
+}
+
+/** Choix exclusif sous forme de boutons (plus rapide au doigt qu'un select). */
+export function Segmented<T extends string>({
+  value,
+  options,
+  onChange,
+  label,
+}: {
+  value: T;
+  options: { value: T; label: string }[];
+  onChange: (v: T) => void;
+  label: string;
+}) {
+  return (
+    <div role="radiogroup" aria-label={label} className="inline-flex flex-wrap gap-1 rounded-xl bg-stone-100 p-1">
+      {options.map((o) => (
+        <button
+          key={o.value}
+          type="button"
+          role="radio"
+          aria-checked={value === o.value}
+          onClick={() => onChange(o.value)}
+          className={`rounded-lg px-3 py-1.5 text-sm font-medium transition ${
+            value === o.value ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-600 hover:text-stone-900'
+          }`}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
   );
 }
 

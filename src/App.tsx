@@ -3,6 +3,8 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { Layout } from './components/Layout';
 import { useData } from './store/useData';
 import { LibraryPage } from './pages/LibraryPage';
+import { GamePage } from './pages/GamePage';
+import { GameFormPage } from './pages/GameFormPage';
 import { PlaysPage } from './pages/PlaysPage';
 import { NewPlayPage } from './pages/NewPlayPage';
 import { StatsPage } from './pages/StatsPage';
@@ -20,6 +22,9 @@ export default function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<LibraryPage />} />
+        <Route path="jeux/nouveau" element={<GameFormPage key="new" />} />
+        <Route path="jeux/:id" element={<GamePage />} />
+        <Route path="jeux/:id/modifier" element={<GameFormPage key="edit" />} />
         <Route path="parties" element={<PlaysPage />} />
         <Route path="parties/nouvelle" element={<NewPlayPage />} />
         <Route path="stats" element={<StatsPage />} />

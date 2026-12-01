@@ -1,0 +1,283 @@
+import { useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { useData } from '../store/useData';
+import { GameThumb } from '../components/GameThumb';
+import { PlayRow } from '../components/PlayRow';
+import { Alert, Button, Field, Section } from '../components/ui';
+import { PlusIcon } from '../components/Icons';
+import { deleteBlocker, expansionsOf, lendGame, returnGame, saveGameOp, suggestions } from '../collection/games';
+import { isLent, playSummaries } from '../collection/library';
+import type { Game } from '../data/schema';
+import { formatDate, nowISO, todayISO } from '../lib/dates';
+import { formatDuration, formatPlayers, formatPrice, plural, scoringLabel, statusLabel } from '../lib/format';
+import { normalize } from '../lib/text';
+import { useCanEdit } from '../hooks/useCanEdit';
+
+function Info({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div>
+      <dt className="text-xs text-stone-500">{label}</dt>
+      <dd className="font-medium">{children}</dd>
+    </div>
+  );
+}
+
+const linkButton =
+  'inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium transition';
+
+// ------------------------------------------------------------------ Prêt
+
+function LoanSection({ game }: { game: Game }) {
+  const apply = useData((s) => s.apply);
+  const players = useData((s) => s.data.players);
+  const games = useData((s) => s.data.games);
+  const canEdit = useCanEdit();
+  const [open, setOpen] = useState(false);
+  const [to, setTo] = useState('');
+  const [since, setSince] = useState(todayISO());
+  const [error, setError] = useState<string>();
+
+  const names = useMemo(() => {
+    const all = [...players.filter((p) => !p.archived && !p.isMe).map((p) => p.name), ...suggestions(games).borrowers];
+    return [...new Set(all)];
+  }, [players, games]);
+
+  const run = async (next: Game, message: string) => {
+    setError(undefined);
+    try {
+      await apply([saveGameOp(next)], message);
+      setOpen(false);
+      setTo('');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  };
+
+  const lend = (e: FormEvent) => {
+    e.preventDefault();
+    if (!to.trim()) return setError('Indique à qui tu prêtes le jeu.');
+    const player = players.find((p) => normalize(p.name) === normalize(to));
+    void run(lendGame(game, to, since, nowISO(), player?.id), `${game.name} prêté à ${to.trim()}`);
+  };
+
+  const current = isLent(game) ? game.loan : undefined;
+
+  return (
+    <Section title="Prêt">
+      {current ? (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm">
+            Prêté à <strong>{current.to}</strong> depuis le {formatDate(current.since)}.
+          </p>
+          {canEdit && (
+            <Button variant="primary" onClick={() => void run(returnGame(game, todayISO(), nowISO()), `${game.name} rendu par ${current.to}`)}>
+              Marquer comme rendu
+            </Button>
+          )}
+        </div>
+      ) : open ? (
+        <form onSubmit={lend} className="grid gap-3 sm:grid-cols-[1fr_auto_auto] sm:items-end">
+          <Field label="Prêté à" list="borrowers" value={to} onChange={(e) => setTo(e.target.value)} autoFocus />
+          <datalist id="borrowers">
+            {names.map((n) => (
+              <option key={n} value={n} />
+            ))}
+          </datalist>
+          <Field label="Depuis le" type="date" value={since} onChange={(e) => setSince(e.target.value || todayISO())} />
+          <div className="flex gap-2">
+            <Button type="submit" variant="primary">Prêter</Button>
+            <Button variant="ghost" onClick={() => setOpen(false)}>Annuler</Button>
+          </div>
+        </form>
+      ) : (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-stone-600">
+            {game.loan?.returnedAt
+              ? `Dernier prêt : ${game.loan.to}, rendu le ${formatDate(game.loan.returnedAt)}.`
+              : 'Jamais prêté.'}
+          </p>
+          {canEdit && <Button onClick={() => setOpen(true)}>Prêter</Button>}
+        </div>
+      )}
+      {error && <div className="mt-3"><Alert tone="error">{error}</Alert></div>}
+    </Section>
+  );
+}
+
+// ---------------------------------------------------------- Suppression
+
+function DeleteSection({ game }: { game: Game }) {
+  const data = useData((s) => s.data);
+  const apply = useData((s) => s.apply);
+  const navigate = useNavigate();
+  const [confirming, setConfirming] = useState(false);
+  const [error, setError] = useState<string>();
+  const blocker = deleteBlocker(game, data);
+
+  const remove = async () => {
+    try {
+      await apply([{ kind: 'delete', collection: 'games', id: game.id }], `Jeu supprimé : ${game.name}`);
+      navigate(game.baseGameId ? `/jeux/${game.baseGameId}` : '/', { replace: true });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  };
+
+  return (
+    <div className="mt-8 border-t border-stone-200 pt-4 text-sm">
+      {blocker ? (
+        <p className="text-stone-500">Suppression impossible. {blocker}</p>
+      ) : confirming ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <span>Supprimer définitivement « {game.name} » ?</span>
+          <Button variant="danger" onClick={() => void remove()}>Supprimer</Button>
+          <Button variant="ghost" onClick={() => setConfirming(false)}>Annuler</Button>
+        </div>
+      ) : (
+        <button type="button" onClick={() => setConfirming(true)} className="font-medium text-red-700 hover:underline">
+          Supprimer ce jeu
+        </button>
+      )}
+      {error && <div className="mt-3"><Alert tone="error">{error}</Alert></div>}
+    </div>
+  );
+}
+
+// ----------------------------------------------------------------- Page
+
+export function GamePage() {
+  const { id } = useParams();
+  const games = useData((s) => s.data.games);
+  const plays = useData((s) => s.data.plays);
+  const players = useData((s) => s.data.players);
+  const status = useData((s) => s.status);
+  const canEdit = useCanEdit();
+
+  const gamesById = useMemo(() => new Map(games.map((g) => [g.id, g])), [games]);
+  const playersById = useMemo(() => new Map(players.map((p) => [p.id, p])), [players]);
+  const summaries = useMemo(() => playSummaries(plays), [plays]);
+
+  const game = id ? gamesById.get(id) : undefined;
+  if (!game) {
+    return status === 'loading' ? <p className="text-sm text-stone-500">Chargement…</p> : <Navigate to="/" replace />;
+  }
+
+  const base = game.baseGameId ? gamesById.get(game.baseGameId) : undefined;
+  const expansions = expansionsOf(games, game.id);
+  const gamePlays = plays.filter((p) => p.gameId === game.id || p.expansionIds?.includes(game.id)).reverse();
+  const summary = summaries.get(game.id);
+  const playGameId = base?.id ?? game.id;
+
+  return (
+    <>
+      <Link to={base ? `/jeux/${base.id}` : '/'} className="mb-3 inline-block text-sm text-stone-500 hover:text-stone-800">
+        ← {base ? base.name : 'Ludothèque'}
+      </Link>
+
+      {/* En-tête */}
+      <header className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-start">
+        <GameThumb game={game} className="aspect-[4/3] w-full shrink-0 rounded-2xl text-5xl sm:w-56" />
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            {game.kind === 'expansion' && <span className="rounded-full bg-violet-100 px-2 py-0.5 text-xs font-medium text-violet-800">Extension</span>}
+            {game.status !== 'owned' && <span className="rounded-full bg-stone-200 px-2 py-0.5 text-xs font-medium text-stone-700">{statusLabel[game.status]}</span>}
+            {isLent(game) && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900">Prêté</span>}
+          </div>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight md:text-3xl">{game.name}</h1>
+          <p className="mt-1 text-sm text-stone-500">
+            {[game.publisher, game.year].filter(Boolean).join(' · ') || (base ? `Extension de ${base.name}` : '')}
+          </p>
+          <p className="mt-2 text-sm">
+            {summary ? `${plural(summary.playCount, 'partie')} · dernière le ${formatDate(summary.lastPlayed!)}` : 'Jamais joué'}
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {canEdit && game.status === 'owned' && (
+              <Link to={`/parties/nouvelle?jeu=${playGameId}`} className={`${linkButton} bg-indigo-600 text-white hover:bg-indigo-700`}>
+                <PlusIcon className="size-4" /> Nouvelle partie
+              </Link>
+            )}
+            {canEdit && (
+              <Link to={`/jeux/${game.id}/modifier`} className={`${linkButton} border border-stone-300 bg-white hover:bg-stone-50`}>
+                Modifier
+              </Link>
+            )}
+          </div>
+        </div>
+      </header>
+
+      <Section title="Infos">
+        <dl className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">
+          <Info label="Joueurs">{formatPlayers(game)}</Info>
+          <Info label="Durée">{formatDuration(game.playTimeMin)}</Info>
+          <Info label="Âge">{game.minAge ? `${game.minAge} ans et +` : '—'}</Info>
+          <Info label="Score">{game.scoring ? scoringLabel[game.scoring] : '—'}</Info>
+        </dl>
+        {game.tags && game.tags.length > 0 && (
+          <ul className="mt-4 flex flex-wrap gap-1.5">
+            {game.tags.map((t) => (
+              <li key={t}>
+                <Link to={`/?q=${encodeURIComponent(t)}&statut=all`} className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-sm text-indigo-800 hover:bg-indigo-100">
+                  {t}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+        {game.notes && <p className="mt-4 text-sm whitespace-pre-line text-stone-700">{game.notes}</p>}
+      </Section>
+
+      {game.kind === 'base' && (
+        <Section title={`Extensions${expansions.length ? ` (${expansions.length})` : ''}`}>
+          {expansions.length > 0 && (
+            <ul className="mb-3 divide-y divide-stone-100">
+              {expansions.map((ext) => (
+                <li key={ext.id}>
+                  <Link to={`/jeux/${ext.id}`} className="flex items-center justify-between gap-3 py-2 hover:text-indigo-700">
+                    <span className="font-medium">{ext.name}</span>
+                    <span className="text-xs text-stone-500">
+                      {ext.status !== 'owned' ? `${statusLabel[ext.status]} · ` : ''}
+                      {plural(summaries.get(ext.id)?.playCount ?? 0, 'partie')}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+          {canEdit ? (
+            <Link to={`/jeux/nouveau?base=${game.id}`} className="text-sm font-medium text-indigo-700 hover:underline">
+              + Ajouter une extension
+            </Link>
+          ) : (
+            expansions.length === 0 && <p className="text-sm text-stone-500">Aucune extension.</p>
+          )}
+        </Section>
+      )}
+
+      <Section title="Achat">
+        <dl className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-3">
+          <Info label="Date">{game.purchase?.date ? formatDate(game.purchase.date) : '—'}</Info>
+          <Info label="Prix">{formatPrice(game.purchase?.price)}</Info>
+          <Info label="Lieu">{game.purchase?.place ?? '—'}</Info>
+        </dl>
+      </Section>
+
+      {game.status === 'owned' && <LoanSection game={game} />}
+
+      <Section title={`Historique des parties${gamePlays.length ? ` (${gamePlays.length})` : ''}`}>
+        {gamePlays.length === 0 ? (
+          <p className="text-sm text-stone-500">Aucune partie pour l’instant.</p>
+        ) : (
+          <ul className="-mx-3 -my-3 divide-y divide-stone-100">
+            {gamePlays.map((p) => (
+              <li key={p.id}>
+                <PlayRow play={p} players={playersById} hideGame expansions={gamesById} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </Section>
+
+      {canEdit && <DeleteSection game={game} />}
+    </>
+  );
+}
