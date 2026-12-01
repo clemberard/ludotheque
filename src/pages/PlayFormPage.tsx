@@ -59,7 +59,8 @@ export function PlayFormPage() {
     if (existing) return playToForm(existing);
     const gameId = params.get('jeu') ?? '';
     const last = gameId ? lastPlayOf(plays, gameId) : undefined;
-    return emptyPlayForm(todayISO(), gameId, last?.mode, me ? [me.id] : []);
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(params.get('date') ?? '') ? params.get('date')! : todayISO();
+    return emptyPlayForm(date, gameId, last?.mode, me ? [me.id] : []);
   });
   const loadedFor = useRef(existing?.id);
   useEffect(() => {

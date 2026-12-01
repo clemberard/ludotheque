@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { Layout } from './components/Layout';
 import { useData } from './store/useData';
@@ -8,8 +8,10 @@ import { GameFormPage } from './pages/GameFormPage';
 import { PlaysPage } from './pages/PlaysPage';
 import { PlayFormPage } from './pages/PlayFormPage';
 import { PlayPage } from './pages/PlayPage';
-import { StatsPage } from './pages/StatsPage';
+// Chargée à la demande : Recharts est lourd, inutile pour saisir une partie.
+const StatsPage = lazy(() => import('./pages/StatsPage').then((m) => ({ default: m.StatsPage })));
 import { PlayersPage } from './pages/PlayersPage';
+import { PlayerPage } from './pages/PlayerPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { MorePage } from './pages/MorePage';
 
@@ -30,8 +32,16 @@ export default function App() {
         <Route path="parties/nouvelle" element={<PlayFormPage key="new" />} />
         <Route path="parties/:id" element={<PlayPage />} />
         <Route path="parties/:id/modifier" element={<PlayFormPage key="edit" />} />
-        <Route path="stats" element={<StatsPage />} />
+        <Route
+          path="stats"
+          element={
+            <Suspense fallback={<p className="text-sm text-stone-500">Chargement…</p>}>
+              <StatsPage />
+            </Suspense>
+          }
+        />
         <Route path="joueurs" element={<PlayersPage />} />
+        <Route path="joueurs/:id" element={<PlayerPage />} />
         <Route path="parametres" element={<SettingsPage />} />
         <Route path="plus" element={<MorePage />} />
         <Route path="*" element={<Navigate to="/" replace />} />

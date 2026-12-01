@@ -1,12 +1,16 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Section, Segmented } from '../components/ui';
+import { Heatmap } from '../components/charts/Heatmap';
+import { MonthCalendar } from '../components/charts/MonthCalendar';
+import { playsByDay } from '../stats/history';
+import { formatDate, parseISODate, todayISO } from '../lib/dates';
 import { useData } from '../store/useData';
 import { PageHeader } from '../components/PageHeader';
 import { PlayRow } from '../components/PlayRow';
 import { PlusIcon } from '../components/Icons';
 import { plural } from '../lib/format';
 import { normalize } from '../lib/text';
-import { parseISODate } from '../lib/dates';
 import { useCanEdit } from '../hooks/useCanEdit';
 import type { Play } from '../data/schema';
 
@@ -52,6 +56,80 @@ export function PlaysPage() {
 
   const shown = months.reduce((n, m) => n + m.plays.length, 0);
 
+  // Vue calendrier (gardée dans l'URL pour le retour arrière).
+  const [params, setParams] = useSearchParams();
+  const view = params.get('vue') === 'calendrier' ? 'calendar' : 'list';
+  const today = todayISO();
+  const [month, setMonth] = useState(today.slice(0, 7));
+  const [selectedDay, setSelectedDay] = useState<string>();
+  const byDay = useMemo(() => playsByDay(plays), [plays]);
+  const dayCounts = useMemo(() => new Map([...byDay].map(([d, l]) => [d, l.length])), [byDay]);
+  const selectDay = (day: string) => {
+    setSelectedDay(day);
+    setMonth(day.slice(0, 7));
+  };
+  const viewToggle = (
+    <div className="mb-4">
+      <Segmented
+        label="Affichage"
+        value={view}
+        onChange={(v) => setParams(v === 'calendar' ? { vue: 'calendrier' } : {}, { replace: true })}
+        options={[
+          { value: 'list', label: 'Liste' },
+          { value: 'calendar', label: 'Calendrier' },
+        ]}
+      />
+    </div>
+  );
+
+  if (view === 'calendar') {
+    const dayPlays = selectedDay ? (byDay.get(selectedDay) ?? []) : [];
+    return (
+      <>
+        <PageHeader title="Parties" subtitle={plural(plays.length, 'partie')} />
+        {viewToggle}
+        <Section title="12 derniers mois">
+          <Heatmap counts={dayCounts} end={today} selected={selectedDay} onSelect={selectDay} />
+        </Section>
+        <Section title="Mois">
+          <MonthCalendar
+            month={month}
+            onMonthChange={setMonth}
+            byDay={byDay}
+            gamesById={gamesById}
+            today={today}
+            selected={selectedDay}
+            onSelect={setSelectedDay}
+          />
+        </Section>
+        {selectedDay && (
+          <Section title={formatDate(selectedDay)}>
+            {dayPlays.length === 0 ? (
+              <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-stone-500">
+                Aucune partie ce jour-là.
+                {canEdit && selectedDay <= today && (
+                  <Link to={`/parties/nouvelle?date=${selectedDay}`} className="font-medium text-indigo-700 hover:underline">
+                    Ajouter une partie à cette date
+                  </Link>
+                )}
+              </div>
+            ) : (
+              <ul className="-mx-3 -my-3 divide-y divide-stone-100">
+                {dayPlays.map((play) => (
+                  <li key={play.id}>
+                    <Link to={`/parties/${play.id}`} className="block hover:bg-stone-50">
+                      <PlayRow play={play} game={gamesById.get(play.gameId)} players={playersById} expansions={gamesById} />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Section>
+        )}
+      </>
+    );
+  }
+
   return (
     <>
       <PageHeader
@@ -68,6 +146,7 @@ export function PlaysPage() {
           )
         }
       />
+      {viewToggle}
       <input
         type="search"
         value={query}

@@ -1,13 +1,191 @@
-import { ComingSoon, PageHeader } from '../components/PageHeader';
+import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useData } from '../store/useData';
+import { PageHeader } from '../components/PageHeader';
+import { Section, Segmented } from '../components/ui';
+import { StatTile } from '../components/charts/StatTile';
+import { BarList } from '../components/charts/BarList';
+import { MonthlyChart } from '../components/charts/MonthlyChart';
+import { Heatmap } from '../components/charts/Heatmap';
+import { PlayerAvatar } from '../components/PlayerAvatar';
+import { GameThumb } from '../components/GameThumb';
+import { filterByPeriod, percent, periodLabel, type Period } from '../stats/common';
+import { costPerPlay, mostPlayed, shelfOfShame, winRates } from '../stats/games';
+import { currentWeekStreak, longestWeekStreak, playsByMonth, shiftMonth, totalPlayTime } from '../stats/history';
+import { formatDate, todayISO } from '../lib/dates';
+import { formatDuration, formatPrice, plural } from '../lib/format';
+
+const periods: { value: Period; label: string }[] = (['12m', 'year', 'all'] as Period[]).map((p) => ({ value: p, label: periodLabel[p] }));
 
 export function StatsPage() {
+  const games = useData((s) => s.data.games);
+  const allPlays = useData((s) => s.data.plays);
+  const players = useData((s) => s.data.players);
+  const [period, setPeriod] = useState<Period>('12m');
+  const today = todayISO();
+
+  const plays = useMemo(() => filterByPeriod(allPlays, period, today), [allPlays, period, today]);
+
+  const s = useMemo(() => {
+    const months =
+      period === 'year'
+        ? playsByMonth(plays, `${today.slice(0, 4)}-01`, `${today.slice(0, 4)}-12`)
+        : period === '12m'
+          ? playsByMonth(plays, shiftMonth(today.slice(0, 7), -11), today.slice(0, 7))
+          : playsByMonth(plays, allPlays[0]?.date.slice(0, 7) ?? today.slice(0, 7), today.slice(0, 7));
+    const time = totalPlayTime(plays);
+    return {
+      top: mostPlayed(plays, games),
+      months,
+      time,
+      distinctGames: new Set(plays.map((p) => p.gameId)).size,
+      longest: longestWeekStreak(plays),
+      current: currentWeekStreak(allPlays, today),
+      players: winRates(plays, players),
+      coop: plays.filter((p) => p.mode === 'coop'),
+    };
+  }, [plays, allPlays, games, players, period, today]);
+
+  // État de la collection : indépendant de la période.
+  const shame = useMemo(() => shelfOfShame(games, allPlays), [games, allPlays]);
+  const costs = useMemo(() => costPerPlay(games, allPlays), [games, allPlays]);
+  const dayCounts = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const p of allPlays) m.set(p.date, (m.get(p.date) ?? 0) + 1);
+    return m;
+  }, [allPlays]);
+
+  const coopWins = s.coop.filter((p) => p.coopResult === 'win').length;
+
+  if (allPlays.length === 0) {
+    return (
+      <>
+        <PageHeader title="Statistiques" />
+        <div className="rounded-2xl border border-dashed border-stone-300 bg-white p-8 text-center text-sm text-stone-600">
+          Les statistiques apparaîtront après ta première partie.{' '}
+          <Link to="/parties/nouvelle" className="font-medium text-indigo-700 hover:underline">Enregistrer une partie</Link>
+        </div>
+      </>
+    );
+  }
+
   return (
     <>
       <PageHeader title="Statistiques" />
-      <ComingSoon phase={5}>
-        Jeux les plus joués, « la honte de l’étagère », stats par joueur, coût par partie, parties par mois, heatmap
-        et plus longue série.
-      </ComingSoon>
+      {/* Un seul filtre, au-dessus de tout ce qu'il pilote */}
+      <div className="mb-4">
+        <Segmented label="Période" value={period} onChange={setPeriod} options={periods} />
+      </div>
+
+      <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatTile label="Parties" value={plays.length} detail={plural(s.distinctGames, 'jeu différent', 'jeux différents')} />
+        <StatTile
+          label="Temps de jeu"
+          value={s.time.minutes ? formatDuration(s.time.minutes) : '—'}
+          detail={s.time.withoutDuration ? `${plural(s.time.withoutDuration, 'partie')} sans durée` : undefined}
+        />
+        <StatTile
+          label="Plus longue série"
+          value={plural(s.longest.weeks, 'semaine')}
+          detail={s.longest.from ? `à partir du ${formatDate(s.longest.from)}` : undefined}
+        />
+        <StatTile label="Série en cours" value={plural(s.current, 'semaine')} detail="avec au moins une partie" />
+      </div>
+
+      <div className="grid gap-x-4 lg:grid-cols-2">
+        <Section title="Jeux les plus joués">
+          {s.top.length ? (
+            <BarList unit="parties" items={s.top.map(({ game, count }) => ({ key: game.id, label: game.name, value: count, to: `/jeux/${game.id}` }))} />
+          ) : (
+            <p className="text-sm text-stone-500">Aucune partie sur cette période.</p>
+          )}
+        </Section>
+
+        <Section title="Parties par mois">
+          <MonthlyChart data={s.months} />
+        </Section>
+      </div>
+
+      <Section title="Calendrier" description="Les 12 derniers mois, une case par jour.">
+        <Heatmap counts={dayCounts} end={today} />
+      </Section>
+
+      <Section title="Joueurs" description="Taux de victoire en compétitif et en équipes. Le coopératif est compté à part.">
+        {s.players.length === 0 ? (
+          <p className="text-sm text-stone-500">Aucune partie compétitive sur cette période.</p>
+        ) : (
+          <div className="-mx-1 overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-left text-xs text-stone-500">
+                  <th className="px-1 py-1.5 font-medium">Joueur</th>
+                  <th className="px-1 py-1.5 text-right font-medium">Parties</th>
+                  <th className="px-1 py-1.5 text-right font-medium">Victoires</th>
+                  <th className="px-1 py-1.5 text-right font-medium">Taux</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-stone-100">
+                {s.players.map((r) => (
+                  <tr key={r.player.id}>
+                    <td className="px-1 py-2">
+                      <Link to={`/joueurs/${r.player.id}`} className="flex items-center gap-2 font-medium hover:text-indigo-700">
+                        <PlayerAvatar player={r.player} className="size-6 text-[11px]" />
+                        {r.player.name}
+                      </Link>
+                    </td>
+                    <td className="px-1 py-2 text-right tabular-nums">{r.played}</td>
+                    <td className="px-1 py-2 text-right tabular-nums">{r.wins}</td>
+                    <td className="px-1 py-2 text-right font-semibold tabular-nums">{percent(r.winRate)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        {s.coop.length > 0 && (
+          <p className="mt-3 text-sm text-stone-600">
+            Coopératif : {plural(coopWins, 'victoire')} sur {plural(s.coop.length, 'partie')} ({percent(coopWins / s.coop.length)} de réussite).
+          </p>
+        )}
+      </Section>
+
+      <div className="grid gap-x-4 lg:grid-cols-2">
+        <Section title="Coût par partie" description="Prix du jeu et de ses extensions, divisé par le nombre de parties (depuis le début).">
+          <ol className="divide-y divide-stone-100">
+            {costs.map((c) => (
+              <li key={c.game.id}>
+                <Link to={`/jeux/${c.game.id}`} className="flex items-center justify-between gap-3 py-2 text-sm hover:text-indigo-700">
+                  <span className="min-w-0 truncate font-medium">{c.game.name}</span>
+                  <span className="shrink-0 text-right">
+                    <span className="font-semibold tabular-nums">{c.cost === undefined ? '—' : formatPrice(c.cost)}</span>
+                    <span className="block text-xs text-stone-500">
+                      {formatPrice(c.totalPrice)} · {plural(c.plays, 'partie')}
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </Section>
+
+        <Section title="La honte de l’étagère" description="Jeux possédés jamais joués, les plus anciens achats d’abord.">
+          {shame.length === 0 ? (
+            <p className="text-sm text-stone-500">Aucun : tous tes jeux ont été joués. Bravo !</p>
+          ) : (
+            <ul className="divide-y divide-stone-100">
+              {shame.map((g) => (
+                <li key={g.id}>
+                  <Link to={`/jeux/${g.id}`} className="flex items-center gap-3 py-2 text-sm hover:text-indigo-700">
+                    <GameThumb game={g} className="size-9 shrink-0 rounded-lg text-xs" />
+                    <span className="min-w-0 flex-1 truncate font-medium">{g.name}</span>
+                    <span className="shrink-0 text-xs text-stone-500">{g.purchase?.date ? `acheté le ${formatDate(g.purchase.date)}` : 'date d’achat inconnue'}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Section>
+      </div>
     </>
   );
 }

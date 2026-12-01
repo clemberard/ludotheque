@@ -12,6 +12,10 @@ import { formatDate, nowISO, todayISO } from '../lib/dates';
 import { formatDuration, formatPlayers, formatPrice, plural, scoringLabel, statusLabel } from '../lib/format';
 import { normalize } from '../lib/text';
 import { useCanEdit } from '../hooks/useCanEdit';
+import { StatTile } from '../components/charts/StatTile';
+import { PlayerAvatar } from '../components/PlayerAvatar';
+import { gameStats } from '../stats/games';
+import { percent } from '../stats/common';
 
 function Info({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -167,6 +171,7 @@ export function GamePage() {
   const gamePlays = plays.filter((p) => p.gameId === game.id || p.expansionIds?.includes(game.id)).reverse();
   const summary = summaries.get(game.id);
   const playGameId = base?.id ?? game.id;
+  const stats = gameStats(game, games, plays, players);
 
   return (
     <>
@@ -262,6 +267,50 @@ export function GamePage() {
       </Section>
 
       {game.status === 'owned' && <LoanSection game={game} />}
+
+      {stats.plays > 0 && (
+        <Section title="Statistiques">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <StatTile label="Parties" value={stats.plays} detail={stats.totalMinutes ? `${formatDuration(stats.totalMinutes)} de jeu` : undefined} />
+            {game.kind === 'base' && (
+              <StatTile
+                label="Coût par partie"
+                value={stats.cost === undefined ? '—' : formatPrice(stats.cost)}
+                detail={stats.totalPrice !== undefined ? `${formatPrice(stats.totalPrice)} avec les extensions` : 'prix inconnu'}
+              />
+            )}
+            {stats.best && (
+              <StatTile
+                label="Meilleur score"
+                value={stats.best.score}
+                detail={`${playersById.get(stats.best.playerId)?.name ?? '?'} · ${formatDate(stats.best.date)}`}
+              />
+            )}
+            {stats.coop && (
+              <StatTile label="Réussite en coop" value={percent(stats.coop.rate)} detail={`${stats.coop.wins} sur ${stats.coop.played}`} />
+            )}
+          </div>
+          {stats.winRates.length > 0 && (
+            <div className="mt-4">
+              <p className="mb-2 text-sm font-medium">Taux de victoire par joueur</p>
+              <ul className="divide-y divide-stone-100 text-sm">
+                {stats.winRates.map((r) => (
+                  <li key={r.player.id} className="flex items-center gap-2 py-1.5">
+                    <PlayerAvatar player={r.player} className="size-6 text-[11px]" />
+                    <Link to={`/joueurs/${r.player.id}`} className="min-w-0 flex-1 truncate hover:text-indigo-700">
+                      {r.player.name}
+                    </Link>
+                    <span className="text-xs text-stone-500 tabular-nums">
+                      {r.wins} / {r.played}
+                    </span>
+                    <span className="w-12 text-right font-semibold tabular-nums">{percent(r.winRate)}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </Section>
+      )}
 
       <Section title={`Historique des parties${gamePlays.length ? ` (${gamePlays.length})` : ''}`}>
         {gamePlays.length === 0 ? (
