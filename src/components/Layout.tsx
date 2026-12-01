@@ -2,6 +2,7 @@ import { NavLink, Outlet } from 'react-router-dom';
 import type { ComponentType, SVGProps } from 'react';
 import { ChartIcon, DiceIcon, LibraryIcon, MenuIcon, PlusIcon, SettingsIcon, UsersIcon } from './Icons';
 import { StatusBanner } from './StatusBanner';
+import { SyncBadge } from './SyncBadge';
 import { useData } from '../store/useData';
 
 interface NavItem {
@@ -62,15 +63,22 @@ export function Layout() {
             </NavLink>
           ))}
         </nav>
-        {kind === 'demo' && (
-          <p className="mt-auto rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
-            Mode démo : les données restent dans ce navigateur.
-          </p>
-        )}
+        <div className="mt-auto px-1">
+          {kind === 'demo' ? (
+            <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
+              Mode démo : les données restent dans ce navigateur.
+            </p>
+          ) : (
+            <SyncBadge />
+          )}
+        </div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
         <StatusBanner />
+        <div className="pointer-events-none fixed top-3 right-3 z-20 md:hidden [&>*]:pointer-events-auto">
+          <SyncBadge compact />
+        </div>
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-4 pb-28 md:px-8 md:pt-8 md:pb-10">
           <Outlet />
         </main>

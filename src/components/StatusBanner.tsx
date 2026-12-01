@@ -21,6 +21,14 @@ export function StatusBanner() {
     );
   }
 
+  if (status === 'readonly') {
+    return (
+      <div role="status" className="border-b border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 md:px-8">
+        {error ?? 'Lecture seule.'}
+      </div>
+    );
+  }
+
   if (status === 'error') {
     return (
       <div role="alert" className="flex items-center justify-between gap-4 border-b border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900 md:px-8">

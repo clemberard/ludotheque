@@ -1,5 +1,5 @@
 import type { z } from 'zod';
-import { collectionSchemas, metaSchema, type Dataset } from './schema';
+import { collectionSchemas, metaSchema, type CollectionName, type Dataset } from './schema';
 import { migrate, type RawDataset } from './migrate';
 
 export const FILE_NAMES = {
@@ -40,6 +40,21 @@ function check<T>(schema: z.ZodType<T>, raw: unknown, file: string): T {
   const result = schema.safeParse(raw);
   if (!result.success) throw new DataValidationError(file, formatIssues(result.error, raw));
   return result.data;
+}
+
+/** Valide une seule collection (ex. fichier relu après un conflit). */
+export function parseCollection<C extends CollectionName>(collection: C, raw: unknown): Dataset[C] {
+  const schema = collectionSchemas[collection] as unknown as z.ZodType<Dataset[C]>;
+  return check(schema, raw, FILE_NAMES[collection]);
+}
+
+/** JSON.parse avec une erreur de validation lisible si le fichier est mal formé. */
+export function parseJsonFile(text: string, file: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch (e) {
+    throw new DataValidationError(file, [`JSON mal formé : ${e instanceof Error ? e.message : String(e)}`]);
+  }
 }
 
 /** Migre puis valide les données brutes. Lève DataValidationError si invalide. */

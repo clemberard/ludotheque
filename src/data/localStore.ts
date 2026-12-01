@@ -1,4 +1,4 @@
-import type { DataStore } from './DataStore';
+import type { DataStore, StoreEvent } from './DataStore';
 import type { Dataset } from './schema';
 import { applyOps, type Op } from './ops';
 import { parseDataset } from './validate';
@@ -44,6 +44,16 @@ export class LocalStore implements DataStore {
     const url = this.photos.get(path);
     if (!url) throw new Error(`Photo introuvable : ${path}`);
     return url;
+  }
+
+  subscribe(_listener: (event: StoreEvent) => void): () => void {
+    return () => {}; // tout est synchrone et local : rien à signaler
+  }
+
+  async retry(): Promise<void> {}
+
+  async discardPending(): Promise<Dataset> {
+    return this.load();
   }
 
   reset(): void {
