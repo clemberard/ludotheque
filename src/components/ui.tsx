@@ -8,7 +8,7 @@ import type {
 
 export function Section({ title, description, children }: { title: string; description?: ReactNode; children: ReactNode }) {
   return (
-    <section className="mb-4 rounded-2xl border border-stone-200 bg-white p-5">
+    <section className="mb-4 rounded-2xl border border-stone-200 bg-card p-5">
       <h2 className="font-semibold">{title}</h2>
       {description && <div className="mt-1 text-sm text-stone-600">{description}</div>}
       <div className="mt-4">{children}</div>
@@ -19,9 +19,9 @@ export function Section({ title, description, children }: { title: string; descr
 type Variant = 'primary' | 'secondary' | 'danger' | 'ghost';
 
 const variants: Record<Variant, string> = {
-  primary: 'bg-indigo-600 text-white hover:bg-indigo-700 disabled:bg-indigo-300',
-  secondary: 'border border-stone-300 bg-white hover:bg-stone-50 disabled:text-stone-400',
-  danger: 'bg-red-600 text-white hover:bg-red-700 disabled:bg-red-300',
+  primary: 'bg-indigo-600 text-white hover:bg-indigo-700 dark:hover:bg-indigo-500 disabled:bg-indigo-300',
+  secondary: 'border border-stone-300 bg-card hover:bg-stone-50 disabled:text-stone-400',
+  danger: 'bg-red-600 text-white hover:bg-red-700 dark:hover:bg-red-500 disabled:bg-red-300',
   ghost: 'text-stone-600 hover:bg-stone-100 disabled:text-stone-400',
 };
 
@@ -36,7 +36,7 @@ export function Button({ variant = 'secondary', className = '', ...props }: Butt
 }
 
 const controlClass = (error?: string) =>
-  `mt-1 block w-full rounded-lg border bg-white px-3 py-2 text-base shadow-xs outline-none placeholder:text-stone-400 focus:ring-2 sm:text-sm ${
+  `mt-1 block w-full rounded-lg border bg-card px-3 py-2 text-base shadow-xs outline-none placeholder:text-stone-400 focus:ring-2 sm:text-sm ${
     error ? 'border-red-400 focus:border-red-500 focus:ring-red-500/20' : 'border-stone-300 focus:border-indigo-500 focus:ring-indigo-500/20'
   }`;
 
@@ -113,7 +113,7 @@ export function Segmented<T extends string>({
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
           className={`rounded-lg px-3 py-1.5 text-sm font-medium transition ${
-            value === o.value ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-600 hover:text-stone-900'
+            value === o.value ? 'bg-card text-stone-900 shadow-sm dark:bg-stone-200' : 'text-stone-600 hover:text-stone-900'
           }`}
         >
           {o.label}

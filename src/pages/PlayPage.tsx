@@ -125,7 +125,7 @@ export function PlayPage() {
 
       {canEdit && (
         <div className="flex flex-wrap items-center gap-2">
-          <Link to={`/parties/${play.id}/modifier`} className={`${linkButton} border border-stone-300 bg-white hover:bg-stone-50`}>
+          <Link to={`/parties/${play.id}/modifier`} className={`${linkButton} border border-stone-300 bg-card hover:bg-stone-50`}>
             Modifier
           </Link>
           {confirming ? (

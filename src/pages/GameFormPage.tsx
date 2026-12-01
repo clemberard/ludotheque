@@ -259,7 +259,7 @@ export function GameFormPage() {
         )}
 
         {/* Barre d'actions collée en bas, au-dessus des onglets sur mobile */}
-        <div className="sticky bottom-20 z-10 flex justify-end gap-2 rounded-2xl border border-stone-200 bg-white/95 p-3 shadow-lg backdrop-blur md:bottom-4">
+        <div className="sticky bottom-20 z-10 flex justify-end gap-2 rounded-2xl border border-stone-200 bg-card/95 p-3 shadow-lg backdrop-blur md:bottom-4">
           <Link to={backTo} className="inline-flex items-center rounded-lg px-3.5 py-2 text-sm font-medium text-stone-600 hover:bg-stone-100">
             Annuler
           </Link>

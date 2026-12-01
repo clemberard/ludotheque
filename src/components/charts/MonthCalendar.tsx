@@ -60,7 +60,7 @@ export function MonthCalendar({ month, onMonthChange, byDay, gamesById, today, s
               aria-pressed={day === selected}
               className={`flex min-h-14 flex-col items-stretch rounded-lg border p-1 text-left transition sm:min-h-20 ${
                 day === selected ? 'border-stone-900' : 'border-stone-200'
-              } ${list.length ? 'bg-indigo-50 hover:bg-indigo-100' : 'bg-white hover:bg-stone-50'}`}
+              } ${list.length ? 'bg-indigo-50 hover:bg-indigo-100' : 'bg-card hover:bg-stone-50'}`}
             >
               <span className={`text-xs tabular-nums ${day === today ? 'font-bold text-indigo-700' : 'text-stone-600'}`}>{Number(day.slice(8))}</span>
               {list.length > 0 && (

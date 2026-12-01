@@ -171,7 +171,7 @@ export function PlayersPage() {
             onChange={(e) => setNewName(e.target.value)}
             placeholder="Nom du nouveau joueur"
             aria-label="Nom du nouveau joueur"
-            className="min-w-0 flex-1 rounded-lg border border-stone-300 bg-white px-3 py-2 text-base shadow-xs outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 sm:text-sm"
+            className="min-w-0 flex-1 rounded-lg border border-stone-300 bg-card px-3 py-2 text-base shadow-xs outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 sm:text-sm"
           />
           <Button type="submit" variant="primary" disabled={!newName.trim()}>Ajouter</Button>
         </form>
@@ -181,7 +181,7 @@ export function PlayersPage() {
       {active.length === 0 ? (
         <p className="text-sm text-stone-500">Aucun joueur pour l’instant. Commence par toi !</p>
       ) : (
-        <ul className="divide-y divide-stone-200 overflow-hidden rounded-2xl border border-stone-200 bg-white">{active.map(row)}</ul>
+        <ul className="divide-y divide-stone-200 overflow-hidden rounded-2xl border border-stone-200 bg-card">{active.map(row)}</ul>
       )}
 
       {archived.length > 0 && (

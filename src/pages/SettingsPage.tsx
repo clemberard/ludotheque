@@ -1,7 +1,9 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { demoStore, useData } from '../store/useData';
 import { PageHeader } from '../components/PageHeader';
-import { Alert, Button, Field, Section } from '../components/ui';
+import { Alert, Button, Field, Section, Segmented } from '../components/ui';
+import { setPreference, useThemePreference, type ThemePreference } from '../lib/theme';
+import { isStandalone, promptInstall, usePwa } from '../lib/pwa';
 import { parseRepo } from '../data/github/config';
 import { verifyConnection } from '../data/github/api';
 import { backupFileName, buildBackup, importOps, parseBackup, type ImportSummary } from '../data/backup';
@@ -326,7 +328,43 @@ export function SettingsPage() {
       <GithubSection />
       {kind === 'github' && <SyncSection />}
       <BackupSection />
+      <AppearanceSection />
+      <InstallSection />
       {kind === 'demo' && <DemoSection />}
     </>
+  );
+}
+
+// ------------------------------------------------------------------ Apparence et installation
+
+const themeOptions: { value: ThemePreference; label: string }[] = [
+  { value: 'system', label: 'Système' },
+  { value: 'light', label: 'Clair' },
+  { value: 'dark', label: 'Sombre' },
+];
+
+function AppearanceSection() {
+  const pref = useThemePreference();
+  return (
+    <Section title="Apparence" description="« Système » suit le réglage clair ou sombre de l’appareil.">
+      <Segmented label="Thème" value={pref} onChange={setPreference} options={themeOptions} />
+    </Section>
+  );
+}
+
+function InstallSection() {
+  const { installPrompt } = usePwa();
+  if (isStandalone()) return null;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  return (
+    <Section title="Installer l’appli" description="Une icône sur l’écran d’accueil, en plein écran, qui s’ouvre même sans réseau.">
+      {installPrompt ? (
+        <Button variant="primary" onClick={() => void promptInstall()}>Installer</Button>
+      ) : ios ? (
+        <p className="text-sm text-stone-600">Dans Safari, touche le bouton Partager puis « Sur l’écran d’accueil ».</p>
+      ) : (
+        <p className="text-sm text-stone-600">Ouvre le menu du navigateur et choisis « Installer l’application » ou « Ajouter à l’écran d’accueil ».</p>
+      )}
+    </Section>
   );
 }

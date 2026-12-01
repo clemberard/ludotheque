@@ -12,7 +12,7 @@ export function MorePage() {
   return (
     <>
       <PageHeader title="Plus" />
-      <ul className="divide-y divide-stone-200 overflow-hidden rounded-2xl border border-stone-200 bg-white">
+      <ul className="divide-y divide-stone-200 overflow-hidden rounded-2xl border border-stone-200 bg-card">
         {links.map(({ to, label, icon: Icon }) => (
           <li key={to}>
             <Link to={to} className="flex items-center gap-3 px-4 py-3.5 active:bg-stone-50">

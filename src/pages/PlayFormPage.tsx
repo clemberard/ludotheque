@@ -191,7 +191,7 @@ export function PlayFormPage() {
                       type="button"
                       aria-pressed={on}
                       onClick={() => update({ expansionIds: on ? values.expansionIds.filter((x) => x !== ext.id) : [...values.expansionIds, ext.id] })}
-                      className={`rounded-full border px-3 py-1.5 text-sm font-medium ${on ? 'border-violet-600 bg-violet-600 text-white' : 'border-stone-300 bg-white'}`}
+                      className={`rounded-full border px-3 py-1.5 text-sm font-medium ${on ? 'border-violet-600 bg-violet-600 text-white' : 'border-stone-300 bg-card'}`}
                     >
                       {ext.name}
                     </button>
@@ -231,7 +231,7 @@ export function PlayFormPage() {
                   aria-pressed={on}
                   onClick={() => togglePlayer(pl.id)}
                   className={`flex items-center gap-2 rounded-full border py-1 pr-3 pl-1 text-sm font-medium transition ${
-                    on ? 'border-indigo-600 bg-indigo-50 text-indigo-900' : 'border-stone-300 bg-white text-stone-700'
+                    on ? 'border-indigo-600 bg-indigo-50 text-indigo-900' : 'border-stone-300 bg-card text-stone-700'
                   }`}
                 >
                   <PlayerAvatar player={pl} />
@@ -252,7 +252,7 @@ export function PlayFormPage() {
               }}
               placeholder="Nouveau joueur…"
               aria-label="Nom du nouveau joueur"
-              className="min-w-0 flex-1 rounded-lg border border-stone-300 bg-white px-3 py-2 text-base shadow-xs outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 sm:text-sm"
+              className="min-w-0 flex-1 rounded-lg border border-stone-300 bg-card px-3 py-2 text-base shadow-xs outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 sm:text-sm"
             />
             <Button onClick={addPlayer} disabled={!newName.trim()}>Ajouter</Button>
           </div>
@@ -371,7 +371,7 @@ export function PlayFormPage() {
 
         {saveError && <div className="mb-4"><Alert tone="error">{saveError}</Alert></div>}
 
-        <div className="sticky bottom-20 z-10 flex justify-end gap-2 rounded-2xl border border-stone-200 bg-white/95 p-3 shadow-lg backdrop-blur md:bottom-4">
+        <div className="sticky bottom-20 z-10 flex justify-end gap-2 rounded-2xl border border-stone-200 bg-card/95 p-3 shadow-lg backdrop-blur md:bottom-4">
           <Link
             to={existing ? `/parties/${existing.id}` : '/parties'}
             className="inline-flex items-center rounded-lg px-3.5 py-2 text-sm font-medium text-stone-600 hover:bg-stone-100"

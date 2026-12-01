@@ -61,7 +61,7 @@ export function StatsPage() {
     return (
       <>
         <PageHeader title="Statistiques" />
-        <div className="rounded-2xl border border-dashed border-stone-300 bg-white p-8 text-center text-sm text-stone-600">
+        <div className="rounded-2xl border border-dashed border-stone-300 bg-card p-8 text-center text-sm text-stone-600">
           Les statistiques apparaîtront après ta première partie.{' '}
           <Link to="/parties/nouvelle" className="font-medium text-indigo-700 hover:underline">Enregistrer une partie</Link>
         </div>

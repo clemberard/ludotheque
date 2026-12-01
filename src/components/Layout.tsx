@@ -1,7 +1,7 @@
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import type { ComponentType, SVGProps } from 'react';
 import { ChartIcon, DiceIcon, LibraryIcon, MenuIcon, PlusIcon, SettingsIcon, UsersIcon } from './Icons';
-import { StatusBanner } from './StatusBanner';
+import { StatusBanner, UpdateBanner } from './StatusBanner';
 import { SyncBadge } from './SyncBadge';
 import { useData } from '../store/useData';
 
@@ -38,14 +38,14 @@ export function Layout() {
   return (
     <div className="min-h-dvh md:flex">
       {/* Barre latérale (desktop) */}
-      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-stone-200 bg-white px-3 py-5 md:flex">
+      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-stone-200 bg-card px-3 py-5 md:flex">
         <div className="mb-6 flex items-center gap-2 px-3">
           <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="size-8" />
           <span className="text-lg font-semibold tracking-tight">Ma Ludothèque</span>
         </div>
         <NavLink
           to="/parties/nouvelle"
-          className="mb-4 flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 font-medium text-white shadow-sm transition hover:bg-indigo-700"
+          className="mb-4 flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 font-medium text-white shadow-sm transition hover:bg-indigo-700 dark:hover:bg-indigo-500"
         >
           <PlusIcon className="size-5" />
           Nouvelle partie
@@ -79,6 +79,7 @@ export function Layout() {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
+        <UpdateBanner />
         <StatusBanner />
         <div className="pointer-events-none fixed top-3 right-3 z-20 md:hidden [&>*]:pointer-events-auto">
           <SyncBadge compact />
@@ -89,7 +90,7 @@ export function Layout() {
       </div>
 
       {/* Barre d'onglets (mobile) */}
-      <nav className="fixed inset-x-0 bottom-0 z-10 border-t border-stone-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-10 border-t border-stone-200 bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
         <ul className="grid grid-cols-5">
           {mobileNav.map(({ to, label, icon: Icon, end, also }) => {
             const primary = to === '/parties/nouvelle';

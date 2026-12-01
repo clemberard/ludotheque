@@ -3,14 +3,7 @@ import { heatmapGrid } from '../../stats/history';
 import { formatDate, parseISODate } from '../../lib/dates';
 import { plural } from '../../lib/format';
 
-/**
- * Rampe séquentielle (une teinte, clair → foncé), validée : luminosité
- * monotone, écarts visibles, premier pas ≥ 2:1 sur le fond blanc.
- * 0 partie = gris neutre.
- */
-const EMPTY = '#e7e5e4';
-const RAMP = ['#9ba6fa', '#6366f1', '#4338ca', '#312e81'];
-const colorFor = (n: number) => (n === 0 ? EMPTY : RAMP[Math.min(n, RAMP.length) - 1]!);
+import { useChartColors } from './chartColors';
 
 const CELL = 11;
 const GAP = 2;
@@ -33,6 +26,9 @@ export function Heatmap({ counts, end, selected, onSelect }: Props) {
   const width = LEFT + grid.length * STEP;
   const height = TOP + 7 * STEP;
   const scroller = useRef<HTMLDivElement>(null);
+  // Rampe séquentielle à une teinte ; 0 partie = gris neutre.
+  const c = useChartColors();
+  const colorFor = (n: number) => (n === 0 ? c.empty : c.ramp[Math.min(n, c.ramp.length) - 1]!);
 
   // Sur mobile, on montre d'abord les semaines les plus récentes.
   useEffect(() => {
@@ -48,16 +44,17 @@ export function Heatmap({ counts, end, selected, onSelect }: Props) {
           {/* Mois au-dessus de la première semaine qui les contient */}
           {grid.map((week, w) => {
             const first = week.find((d) => d && d.endsWith('-01')) ?? (w === 0 ? week[0] : undefined);
-            if (!first) return null;
+            // Pas de libellé coupé au bord droit.
+            if (!first || LEFT + w * STEP + 22 > width) return null;
             return (
-              <text key={`m${w}`} x={LEFT + w * STEP} y={10} fontSize={10} fill="#78716c">
+              <text key={`m${w}`} x={LEFT + w * STEP} y={10} fontSize={10} fill={c.ink}>
                 {monthShort.format(parseISODate(first)).replace('.', '')}
               </text>
             );
           })}
           {DAY_LABELS.map((label, d) =>
             label ? (
-              <text key={label} x={0} y={TOP + d * STEP + CELL - 2} fontSize={10} fill="#78716c">
+              <text key={label} x={0} y={TOP + d * STEP + CELL - 2} fontSize={10} fill={c.ink}>
                 {label}
               </text>
             ) : null,
@@ -77,7 +74,7 @@ export function Heatmap({ counts, end, selected, onSelect }: Props) {
                   height={CELL}
                   rx={2}
                   fill={colorFor(n)}
-                  stroke={day === selected ? '#1c1917' : 'none'}
+                  stroke={day === selected ? c.selected : 'none'}
                   strokeWidth={day === selected ? 1.5 : 0}
                   className={onSelect ? 'cursor-pointer' : undefined}
                   onClick={() => onSelect?.(day)}

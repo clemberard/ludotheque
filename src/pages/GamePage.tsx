@@ -197,12 +197,12 @@ export function GamePage() {
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             {canEdit && game.status === 'owned' && (
-              <Link to={`/parties/nouvelle?jeu=${playGameId}`} className={`${linkButton} bg-indigo-600 text-white hover:bg-indigo-700`}>
+              <Link to={`/parties/nouvelle?jeu=${playGameId}`} className={`${linkButton} bg-indigo-600 text-white hover:bg-indigo-700 dark:hover:bg-indigo-500`}>
                 <PlusIcon className="size-4" /> Nouvelle partie
               </Link>
             )}
             {canEdit && (
-              <Link to={`/jeux/${game.id}/modifier`} className={`${linkButton} border border-stone-300 bg-white hover:bg-stone-50`}>
+              <Link to={`/jeux/${game.id}/modifier`} className={`${linkButton} border border-stone-300 bg-card hover:bg-stone-50`}>
                 Modifier
               </Link>
             )}

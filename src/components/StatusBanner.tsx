@@ -1,4 +1,5 @@
 import { useData } from '../store/useData';
+import { applyUpdate, usePwa } from '../lib/pwa';
 
 /** Bandeau d'état global : lecture seule (données invalides) ou erreur de chargement. */
 export function StatusBanner() {
@@ -41,4 +42,18 @@ export function StatusBanner() {
   }
 
   return null;
+}
+
+/** Nouvelle version de l'appli prête : on recharge quand l'utilisateur le décide (pas en pleine saisie). */
+export function UpdateBanner() {
+  const { waiting } = usePwa();
+  if (!waiting) return null;
+  return (
+    <div role="status" className="flex items-center justify-between gap-4 border-b border-indigo-200 bg-indigo-50 px-4 py-2.5 text-sm text-indigo-900 md:px-8">
+      <p>Une nouvelle version de l’appli est disponible.</p>
+      <button onClick={applyUpdate} className="shrink-0 rounded-lg bg-indigo-600 px-3 py-1.5 font-medium text-white hover:bg-indigo-700 dark:hover:bg-indigo-500">
+        Mettre à jour
+      </button>
+    </div>
+  );
 }

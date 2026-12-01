@@ -139,7 +139,7 @@ export function PlaysPage() {
           canEdit && (
             <Link
               to="/parties/nouvelle"
-              className="hidden items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 md:inline-flex"
+              className="hidden items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 dark:hover:bg-indigo-500 md:inline-flex"
             >
               <PlusIcon className="size-4" /> Nouvelle partie
             </Link>
@@ -153,11 +153,11 @@ export function PlaysPage() {
         onChange={(e) => setQuery(e.target.value)}
         placeholder="Rechercher un jeu, un joueur, un lieu…"
         aria-label="Rechercher une partie"
-        className="mb-4 block w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-base shadow-xs outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 sm:text-sm"
+        className="mb-4 block w-full rounded-lg border border-stone-300 bg-card px-3 py-2 text-base shadow-xs outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 sm:text-sm"
       />
 
       {plays.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-stone-300 bg-white p-8 text-center text-sm text-stone-600">
+        <div className="rounded-2xl border border-dashed border-stone-300 bg-card p-8 text-center text-sm text-stone-600">
           <p>Aucune partie enregistrée.</p>
           {canEdit && (
             <Link to="/parties/nouvelle" className="mt-2 inline-block font-medium text-indigo-700 hover:underline">
@@ -174,7 +174,7 @@ export function PlaysPage() {
               <h2 className="mb-2 text-sm font-semibold text-stone-500">
                 {monthLabel(month)} <span className="font-normal">· {list.length}</span>
               </h2>
-              <ul className="divide-y divide-stone-200 overflow-hidden rounded-2xl border border-stone-200 bg-white">
+              <ul className="divide-y divide-stone-200 overflow-hidden rounded-2xl border border-stone-200 bg-card">
                 {list.map((play) => (
                   <li key={play.id}>
                     <Link to={`/parties/${play.id}`} className="block hover:bg-stone-50">

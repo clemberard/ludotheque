@@ -50,7 +50,7 @@ function subtitle(summary: GamePlaySummary | undefined): string {
 
 const chip = (active: boolean) =>
   `rounded-full border px-3 py-1.5 text-sm font-medium transition ${
-    active ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-stone-300 bg-white text-stone-700 hover:bg-stone-50'
+    active ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-stone-300 bg-card text-stone-700 hover:bg-stone-50'
   }`;
 
 export function LibraryPage() {
@@ -84,7 +84,7 @@ export function LibraryPage() {
           canEdit && (
             <Link
               to="/jeux/nouveau"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 dark:hover:bg-indigo-500"
             >
               <PlusIcon className="size-4" />
               <span>Ajouter</span>
@@ -101,13 +101,13 @@ export function LibraryPage() {
           onChange={(e) => update({ q: e.target.value })}
           placeholder="Rechercher un jeu, un éditeur, un tag…"
           aria-label="Rechercher"
-          className="min-w-0 flex-1 basis-60 rounded-lg border border-stone-300 bg-white px-3 py-2 text-base shadow-xs outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 sm:text-sm"
+          className="min-w-0 flex-1 basis-60 rounded-lg border border-stone-300 bg-card px-3 py-2 text-base shadow-xs outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 sm:text-sm"
         />
         <select
           value={filters.sort}
           onChange={(e) => update({ sort: e.target.value as SortKey })}
           aria-label="Trier par"
-          className="rounded-lg border border-stone-300 bg-white px-2 py-2 text-sm"
+          className="rounded-lg border border-stone-300 bg-card px-2 py-2 text-sm"
         >
           {sortOptions.map((o) => (
             <option key={o.value} value={o.value}>
@@ -118,7 +118,7 @@ export function LibraryPage() {
         <button type="button" onClick={() => setShowFilters((v) => !v)} className={chip(filterCount > 0)} aria-expanded={showFilters}>
           Filtres{filterCount > 0 && ` (${filterCount})`}
         </button>
-        <div className="flex overflow-hidden rounded-lg border border-stone-300 bg-white text-sm" role="group" aria-label="Affichage">
+        <div className="flex overflow-hidden rounded-lg border border-stone-300 bg-card text-sm" role="group" aria-label="Affichage">
           {(['grid', 'list'] as const).map((v) => (
             <button
               key={v}
@@ -134,7 +134,7 @@ export function LibraryPage() {
       </div>
 
       {showFilters && (
-        <div className="mb-4 space-y-3 rounded-2xl border border-stone-200 bg-white p-4">
+        <div className="mb-4 space-y-3 rounded-2xl border border-stone-200 bg-card p-4">
           <div className="flex flex-wrap gap-2" role="group" aria-label="Statut">
             {statusOptions.map((o) => (
               <button key={o.value} type="button" className={chip(filters.status === o.value)} onClick={() => update({ status: o.value })}>
@@ -161,7 +161,7 @@ export function LibraryPage() {
               <select
                 value={filters.maxDuration ?? ''}
                 onChange={(e) => update({ maxDuration: Number(e.target.value) || undefined })}
-                className="rounded-lg border border-stone-300 bg-white px-2 py-1.5"
+                className="rounded-lg border border-stone-300 bg-card px-2 py-1.5"
               >
                 <option value="">—</option>
                 {durationOptions.map((d) => (
@@ -193,7 +193,7 @@ export function LibraryPage() {
       )}
 
       {visible.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-stone-300 bg-white p-8 text-center text-sm text-stone-600">
+        <div className="rounded-2xl border border-dashed border-stone-300 bg-card p-8 text-center text-sm text-stone-600">
           {games.length === 0 ? (
             <>
               <p>Ta ludothèque est vide.</p>
@@ -213,7 +213,7 @@ export function LibraryPage() {
             <li key={game.id}>
               <Link
                 to={`/jeux/${game.id}`}
-                className="block overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-xs transition hover:shadow-md"
+                className="block overflow-hidden rounded-2xl border border-stone-200 bg-card shadow-xs transition hover:shadow-md"
               >
                 <div className="relative">
                   <GameThumb game={game} className="aspect-[4/3] w-full text-3xl" />
@@ -230,7 +230,7 @@ export function LibraryPage() {
           ))}
         </ul>
       ) : (
-        <ul className="divide-y divide-stone-200 overflow-hidden rounded-2xl border border-stone-200 bg-white">
+        <ul className="divide-y divide-stone-200 overflow-hidden rounded-2xl border border-stone-200 bg-card">
           {visible.map((game) => (
             <li key={game.id}>
               <Link to={`/jeux/${game.id}`} className="flex items-center gap-3 p-3 hover:bg-stone-50">

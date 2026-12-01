@@ -31,7 +31,7 @@ function RemoveButton({ onClick }: { onClick: () => void }) {
       type="button"
       onClick={onClick}
       aria-label="Retirer la photo"
-      className="absolute -top-2 -right-2 flex size-7 items-center justify-center rounded-full bg-stone-900 text-sm text-white shadow"
+      className="absolute -top-2 -right-2 flex size-7 items-center justify-center rounded-full bg-stone-900 text-sm text-white dark:bg-stone-300 shadow"
     >
       ×
     </button>

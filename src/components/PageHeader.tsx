@@ -14,7 +14,7 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
 
 export function ComingSoon({ phase, children }: { phase: number; children: ReactNode }) {
   return (
-    <div className="rounded-2xl border border-dashed border-stone-300 bg-white p-6 text-sm text-stone-600">
+    <div className="rounded-2xl border border-dashed border-stone-300 bg-card p-6 text-sm text-stone-600">
       <p className="mb-1 text-xs font-semibold tracking-wide text-indigo-600 uppercase">Phase {phase}</p>
       {children}
     </div>

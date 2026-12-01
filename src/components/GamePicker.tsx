@@ -47,7 +47,7 @@ export function GamePicker({ games, summaries, value, onChange, error }: Props) 
         placeholder="Rechercher un jeu…"
         aria-label="Rechercher un jeu"
         autoFocus={!value}
-        className={`block w-full rounded-lg border bg-white px-3 py-2 text-base shadow-xs outline-none focus:ring-2 sm:text-sm ${
+        className={`block w-full rounded-lg border bg-card px-3 py-2 text-base shadow-xs outline-none focus:ring-2 sm:text-sm ${
           error ? 'border-red-400 focus:ring-red-500/20' : 'border-stone-300 focus:border-indigo-500 focus:ring-indigo-500/20'
         }`}
       />
@@ -64,7 +64,7 @@ export function GamePicker({ games, summaries, value, onChange, error }: Props) 
                 setQuery('');
               }}
               className={`flex w-full items-center gap-2 rounded-xl border p-2 text-left text-sm transition ${
-                g.id === value ? 'border-indigo-500 bg-indigo-50' : 'border-stone-200 bg-white hover:bg-stone-50'
+                g.id === value ? 'border-indigo-500 bg-indigo-50' : 'border-stone-200 bg-card hover:bg-stone-50'
               }`}
             >
               <GameThumb game={g} className="size-9 shrink-0 rounded-lg text-xs" />

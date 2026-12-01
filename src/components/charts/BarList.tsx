@@ -26,7 +26,7 @@ export function BarList({ items, unit }: { items: BarListItem[]; unit: string })
               <p className="truncate text-sm font-medium">{item.label}</p>
               <div className="mt-1 h-2 rounded-full bg-stone-100" aria-hidden="true">
                 {/* Barre fine, extrémité arrondie, ancrée à gauche (la base). */}
-                <div className="h-2 rounded-r-[4px] bg-indigo-600 group-hover:bg-indigo-700" style={{ width: `${(item.value / max) * 100}%` }} />
+                <div className="h-2 rounded-r-[4px] bg-indigo-600 group-hover:bg-indigo-700 dark:bg-indigo-400 dark:group-hover:bg-indigo-500" style={{ width: `${(item.value / max) * 100}%` }} />
               </div>
             </div>
             <span className="text-sm font-semibold text-stone-700 tabular-nums" title={`${item.value} ${unit}`}>
