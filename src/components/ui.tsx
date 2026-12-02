@@ -1,6 +1,7 @@
+import { useEffect, useState } from 'react';
 import type {
   ButtonHTMLAttributes,
-  InputHTMLAttributes,
+  ComponentProps,
   ReactNode,
   SelectHTMLAttributes,
   TextareaHTMLAttributes,
@@ -16,7 +17,47 @@ export function Section({ title, description, children }: { title: string; descr
   );
 }
 
-type Variant = 'primary' | 'secondary' | 'danger' | 'ghost';
+/**
+ * Section repliable. `defaultOpen` ne sert qu'au premier affichage ;
+ * `forceOpen` la rouvre (ex. une erreur dans un champ caché).
+ */
+export function CollapsibleSection({
+  title,
+  summary,
+  defaultOpen = false,
+  forceOpen = false,
+  children,
+}: {
+  title: string;
+  /** Résumé affiché à côté du titre quand la section est fermée. */
+  summary?: string;
+  defaultOpen?: boolean;
+  forceOpen?: boolean;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+  useEffect(() => {
+    if (forceOpen) setOpen(true);
+  }, [forceOpen]);
+  return (
+    <details
+      open={open}
+      onToggle={(e) => setOpen(e.currentTarget.open)}
+      className="group mb-4 rounded-2xl border border-stone-200 bg-card"
+    >
+      <summary className="flex cursor-pointer list-none items-center gap-2 p-5 [&::-webkit-details-marker]:hidden">
+        <span className="font-semibold">{title}</span>
+        {!open && summary && <span className="min-w-0 flex-1 truncate text-sm text-stone-500">· {summary}</span>}
+        <svg viewBox="0 0 24 24" className="ml-auto size-5 shrink-0 text-stone-400 transition group-open:rotate-90" fill="none" stroke="currentColor" strokeWidth={1.8} aria-hidden="true">
+          <path d="m9 6 6 6-6 6" />
+        </svg>
+      </summary>
+      <div className="px-5 pb-5">{children}</div>
+    </details>
+  );
+}
+
+type Variant ='primary' | 'secondary' | 'danger' | 'ghost';
 
 const variants: Record<Variant, string> = {
   primary: 'bg-indigo-600 text-white hover:bg-indigo-700 dark:hover:bg-indigo-500 disabled:bg-indigo-300',
@@ -52,7 +93,7 @@ interface FieldExtras {
   error?: string;
 }
 
-export function Field({ label, hint, error, className = '', ...props }: InputHTMLAttributes<HTMLInputElement> & FieldExtras) {
+export function Field({ label, hint, error, className = '', ...props }: ComponentProps<'input'> & FieldExtras) {
   return (
     <label className={`block ${className}`}>
       <span className="text-sm font-medium">{label}</span>

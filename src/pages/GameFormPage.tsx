@@ -2,24 +2,26 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useData } from '../store/useData';
 import { PageHeader } from '../components/PageHeader';
-import { Alert, Button, Field, Section, Segmented, SelectField, TextAreaField } from '../components/ui';
+import { Alert, Button, CollapsibleSection, Field, Section, Segmented, SelectField, TextAreaField } from '../components/ui';
 import { TagInput } from '../components/TagInput';
 import { GameThumb } from '../components/GameThumb';
 import {
   buildGame,
   emptyGameForm,
+  findDuplicate,
   gameToForm,
+  nextGameForm,
   saveGameOp,
   suggestions,
   type GameFormErrors,
   type GameFormValues,
 } from '../collection/games';
 import type { Game } from '../data/schema';
-import { nowISO } from '../lib/dates';
+import { formatDateShort, nowISO } from '../lib/dates';
 import { compressImage, imageExtension } from '../lib/image';
 import { compareText } from '../lib/text';
 import { useCanEdit } from '../hooks/useCanEdit';
-import { statusLabel } from '../lib/format';
+import { formatPrice, statusLabel } from '../lib/format';
 
 export function GameFormPage() {
   const { id } = useParams();
@@ -48,6 +50,9 @@ export function GameFormPage() {
   const [errors, setErrors] = useState<GameFormErrors>({});
   const [saveError, setSaveError] = useState<string>();
   const [saving, setSaving] = useState(false);
+  /** Saisie en série : le dernier jeu ajouté sans quitter le formulaire. */
+  const [lastAdded, setLastAdded] = useState<Game>();
+  const nameInput = useRef<HTMLInputElement>(null);
 
   // Photo : compressée dès la sélection (aperçu + erreurs immédiates), envoyée à l'enregistrement.
   const [photo, setPhoto] = useState<{ blob: Blob; preview: string }>();
@@ -61,6 +66,7 @@ export function GameFormPage() {
     () => games.filter((g) => g.kind === 'base' && g.id !== id).sort((a, b) => compareText(a.name, b.name)),
     [games, id],
   );
+  const duplicate = findDuplicate(games, values.name, existing?.id);
 
   if (id && !existing) {
     return status === 'loading' ? <p className="text-sm text-stone-500">Chargement…</p> : <Navigate to="/" replace />;
@@ -92,8 +98,8 @@ export function GameFormPage() {
     }
   };
 
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
+  /** `again` : on reste sur le formulaire pour saisir le jeu suivant. */
+  const save = async (again: boolean) => {
     if (!canEdit) return;
     setSaveError(undefined);
     const gameId = existing?.id ?? crypto.randomUUID();
@@ -112,11 +118,26 @@ export function GameFormPage() {
     try {
       if (photo && photoPath) await store.uploadPhoto(photoPath, photo.blob); // avant le jeu qui la référence
       await apply([saveGameOp(result.game)], `${isNew ? 'Jeu ajouté' : 'Jeu modifié'} : ${result.game.name}`);
-      navigate(`/jeux/${gameId}`, { replace: true });
+      if (!again) {
+        navigate(`/jeux/${gameId}`, { replace: true });
+        return;
+      }
+      setLastAdded(result.game);
+      setValues(nextGameForm(values));
+      setErrors({});
+      setPhoto(undefined);
+      setRemovePhoto(false);
+      setSaving(false);
+      window.scrollTo({ top: 0 });
+      nameInput.current?.focus();
     } catch (err) {
       setSaveError(err instanceof Error ? err.message : String(err));
       setSaving(false);
     }
+  };
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    void save(false);
   };
 
   const previewGame: Pick<Game, 'name' | 'imageUrl' | 'photoPath'> = {
@@ -124,17 +145,54 @@ export function GameFormPage() {
     imageUrl: values.imageUrl || undefined,
     photoPath: removePhoto ? undefined : existing?.photoPath,
   };
-  const backTo = existing ? `/jeux/${existing.id}` : '/';
+  const backTo = existing ? `/jeux/${existing.id}` : lastAdded ? '/?tri=added' : '/';
+
+  // Résumés des sections repliées.
+  const priceValue = Number(values.purchasePrice.trim().replace(',', '.'));
+  const price = values.purchasePrice.trim() && Number.isFinite(priceValue) ? formatPrice(priceValue) : '';
+  const purchaseSummary = [values.purchaseDate && formatDateShort(values.purchaseDate), price, values.purchasePlace.trim()].filter(Boolean).join(', ');
+  const hasImage = !!(photo || (existing?.photoPath && !removePhoto) || values.imageUrl.trim());
+  const notesSummary = values.notes.trim().split('\n')[0] ?? '';
 
   return (
     <>
       <PageHeader title={isNew ? (values.kind === 'expansion' ? 'Nouvelle extension' : 'Nouveau jeu') : `Modifier « ${existing?.name} »`} />
       {!canEdit && <div className="mb-4"><Alert tone="warning">Les données sont en lecture seule : modification impossible.</Alert></div>}
+      {lastAdded && (
+        <div className="mb-4">
+          <Alert tone="success">
+            « {lastAdded.name} » ajouté.{' '}
+            <Link to={`/jeux/${lastAdded.id}`} className="font-medium underline">
+              Voir la fiche
+            </Link>
+          </Alert>
+        </div>
+      )}
+      {isNew && !lastAdded && values.kind === 'base' && (
+        <p className="-mt-3 mb-4 text-sm text-stone-500">
+          Beaucoup de jeux à saisir ?{' '}
+          <Link to="/jeux/lot" className="font-medium text-indigo-700 hover:underline">
+            Colle une liste
+          </Link>
+          .
+        </p>
+      )}
 
-      <form onSubmit={(e) => void submit(e)} noValidate>
+      <form onSubmit={submit} noValidate>
         <Section title="L’essentiel">
           <div className="space-y-4">
-            <Field label="Nom *" autoFocus={isNew} {...input('name')} />
+            <div>
+              <Field label="Nom *" ref={nameInput} autoFocus={isNew} enterKeyHint="done" {...input('name')} />
+              {duplicate && (
+                <p className="mt-1 text-xs text-amber-800">
+                  Un jeu nommé « {duplicate.name} » existe déjà (
+                  <Link to={`/jeux/${duplicate.id}`} className="underline">
+                    voir
+                  </Link>
+                  ).
+                </p>
+              )}
+            </div>
 
             <div>
               <Segmented
@@ -169,7 +227,38 @@ export function GameFormPage() {
           </div>
         </Section>
 
-        <Section title="Image de la boîte">
+        <Section title="Caractéristiques">
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+            <Field label="Éditeur" list="publishers" className="col-span-2" {...input('publisher')} />
+            <Field label="Année" inputMode="numeric" {...input('year')} />
+            <Field label="Âge min." inputMode="numeric" {...input('minAge')} />
+            <Field label="Joueurs min." inputMode="numeric" {...input('minPlayers')} />
+            <Field label="Joueurs max." inputMode="numeric" {...input('maxPlayers')} />
+            <Field label="Durée (min)" inputMode="numeric" className="col-span-2" {...input('playTimeMin')} />
+            <SelectField
+              label="Score"
+              className="col-span-2 sm:col-span-4"
+              value={values.scoring}
+              onChange={(e) => set('scoring', e.target.value as GameFormValues['scoring'])}
+              hint="Sert à désigner automatiquement le gagnant d’une partie."
+            >
+              <option value="">Non précisé (le plus haut gagne)</option>
+              <option value="high">Le score le plus haut gagne</option>
+              <option value="low">Le score le plus bas gagne</option>
+              <option value="none">Pas de score</option>
+            </SelectField>
+          </div>
+          <datalist id="publishers">
+            {hints.publishers.map((p) => (
+              <option key={p} value={p} />
+            ))}
+          </datalist>
+          <div className="mt-4">
+            <TagInput label="Tags" value={values.tags} onChange={(t) => set('tags', t)} suggestions={hints.tags} />
+          </div>
+        </Section>
+
+        <CollapsibleSection title="Image de la boîte" summary={hasImage ? 'renseignée' : undefined} defaultOpen={!isNew && hasImage} forceOpen={!!errors.imageUrl}>
           <div className="flex items-start gap-4">
             {photo ? (
               <img src={photo.preview} alt="" className="size-24 shrink-0 rounded-xl object-cover" />
@@ -203,40 +292,14 @@ export function GameFormPage() {
               <Field label="…ou adresse d’une image" placeholder="https://…" inputMode="url" {...input('imageUrl')} hint="Utilisée si aucune photo n’est enregistrée." />
             </div>
           </div>
-        </Section>
+        </CollapsibleSection>
 
-        <Section title="Caractéristiques">
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-            <Field label="Éditeur" list="publishers" className="col-span-2" {...input('publisher')} />
-            <Field label="Année" inputMode="numeric" {...input('year')} />
-            <Field label="Âge min." inputMode="numeric" {...input('minAge')} />
-            <Field label="Joueurs min." inputMode="numeric" {...input('minPlayers')} />
-            <Field label="Joueurs max." inputMode="numeric" {...input('maxPlayers')} />
-            <Field label="Durée (min)" inputMode="numeric" className="col-span-2" {...input('playTimeMin')} />
-            <SelectField
-              label="Score"
-              className="col-span-2 sm:col-span-4"
-              value={values.scoring}
-              onChange={(e) => set('scoring', e.target.value as GameFormValues['scoring'])}
-              hint="Sert à désigner automatiquement le gagnant d’une partie."
-            >
-              <option value="">Non précisé (le plus haut gagne)</option>
-              <option value="high">Le score le plus haut gagne</option>
-              <option value="low">Le score le plus bas gagne</option>
-              <option value="none">Pas de score</option>
-            </SelectField>
-          </div>
-          <datalist id="publishers">
-            {hints.publishers.map((p) => (
-              <option key={p} value={p} />
-            ))}
-          </datalist>
-          <div className="mt-4">
-            <TagInput label="Tags" value={values.tags} onChange={(t) => set('tags', t)} suggestions={hints.tags} />
-          </div>
-        </Section>
-
-        <Section title="Achat">
+        <CollapsibleSection
+          title="Achat"
+          summary={purchaseSummary || undefined}
+          defaultOpen={!isNew && !!purchaseSummary}
+          forceOpen={!!(errors.purchasePrice || errors.purchaseDate)}
+        >
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
             <Field label="Date" type="date" {...input('purchaseDate')} />
             <Field label="Prix (€)" inputMode="decimal" placeholder="34,90" {...input('purchasePrice')} />
@@ -247,11 +310,11 @@ export function GameFormPage() {
               <option key={p} value={p} />
             ))}
           </datalist>
-        </Section>
+        </CollapsibleSection>
 
-        <Section title="Notes">
+        <CollapsibleSection title="Notes" summary={notesSummary || undefined} defaultOpen={!isNew && !!notesSummary}>
           <TextAreaField label="Notes" {...input('notes')} />
-        </Section>
+        </CollapsibleSection>
 
         {saveError && <div className="mb-4"><Alert tone="error">{saveError}</Alert></div>}
         {Object.values(errors).some(Boolean) && (
@@ -259,10 +322,30 @@ export function GameFormPage() {
         )}
 
         {/* Barre d'actions collée en bas, au-dessus des onglets sur mobile */}
-        <div className="sticky bottom-20 z-10 flex justify-end gap-2 rounded-2xl border border-stone-200 bg-card/95 p-3 shadow-lg backdrop-blur md:bottom-4">
+        <div className="sticky bottom-20 z-10 flex flex-wrap items-center justify-end gap-2 rounded-2xl border border-stone-200 bg-card/95 p-3 shadow-lg backdrop-blur md:bottom-4">
+          {isNew && (
+            <button
+              type="button"
+              onClick={() => {
+                setValues(emptyGameForm());
+                setErrors({});
+                setPhoto(undefined);
+                nameInput.current?.focus();
+              }}
+              className="mr-auto px-1 text-sm text-stone-500 hover:text-stone-800"
+            >
+              Tout effacer
+            </button>
+          )}
           <Link to={backTo} className="inline-flex items-center rounded-lg px-3.5 py-2 text-sm font-medium text-stone-600 hover:bg-stone-100">
-            Annuler
+            {lastAdded ? 'Terminer' : 'Annuler'}
           </Link>
+          {isNew && (
+            <Button onClick={() => void save(true)} disabled={!canEdit || saving || photoBusy}>
+              <span className="sm:hidden">+ un autre</span>
+              <span className="hidden sm:inline">Enregistrer et ajouter un autre</span>
+            </Button>
+          )}
           <Button type="submit" variant="primary" disabled={!canEdit || saving || photoBusy}>
             {saving ? 'Enregistrement…' : 'Enregistrer'}
           </Button>

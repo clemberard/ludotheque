@@ -1,6 +1,6 @@
 import { gameSchema, type Dataset, type Game, type ID } from '../data/schema';
 import type { Op } from '../data/ops';
-import { dedupe, distinctValues } from '../lib/text';
+import { dedupe, distinctValues, normalize } from '../lib/text';
 
 /** Valeurs du formulaire « jeu » : tout en texte, comme les champs HTML. */
 export interface GameFormValues {
@@ -197,5 +197,29 @@ export function suggestions(games: Game[]) {
     places: distinctValues(games.map((g) => g.purchase?.place)),
     tags: distinctValues(games.flatMap((g) => g.tags ?? [])),
     borrowers: distinctValues(games.map((g) => g.loan?.to)),
+  };
+}
+
+/** Jeu déjà présent sous le même nom (sans tenir compte des accents ni de la casse). */
+export function findDuplicate(games: Game[], name: string, excludeId?: ID): Game | undefined {
+  const key = normalize(name);
+  if (!key) return undefined;
+  return games.find((g) => g.id !== excludeId && normalize(g.name) === key);
+}
+
+/**
+ * Formulaire suivant en saisie « en série » : on garde ce qui se répète
+ * d'un jeu à l'autre (type, statut, éditeur, achat, tags), le reste est vidé.
+ */
+export function nextGameForm(prev: GameFormValues): GameFormValues {
+  return {
+    ...emptyGameForm(),
+    kind: prev.kind,
+    baseGameId: prev.baseGameId,
+    status: prev.status,
+    publisher: prev.publisher,
+    purchaseDate: prev.purchaseDate,
+    purchasePlace: prev.purchasePlace,
+    tags: prev.tags,
   };
 }

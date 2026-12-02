@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { demoDataset } from '../data/demoData';
-import { buildGame, deleteBlocker, emptyGameForm, gameToForm, lendGame, returnGame, suggestions, type GameFormValues } from './games';
+import { buildGame, deleteBlocker, emptyGameForm, findDuplicate, gameToForm, lendGame, nextGameForm, returnGame, suggestions, type GameFormValues } from './games';
 import type { Game } from '../data/schema';
 
 const NOW = '2026-12-01T10:00:00.000Z';
@@ -103,5 +103,27 @@ describe('prêts et suppression', () => {
     expect(s.publishers).toContain('Iello');
     expect(s.tags).toContain('coopératif');
     expect(s.borrowers).toEqual(['Thomas']);
+  });
+});
+
+describe('saisie en série', () => {
+  it('findDuplicate ignore accents, casse et le jeu lui-même', () => {
+    expect(findDuplicate(data.games, ' AZUL ')?.id).toBe('g-azul');
+    expect(findDuplicate(data.games, 'Azul', 'g-azul')).toBeUndefined();
+    expect(findDuplicate(data.games, '')).toBeUndefined();
+  });
+
+  it('nextGameForm garde ce qui se répète et vide le reste', () => {
+    const prev = {
+      ...emptyGameForm(),
+      name: 'Azul',
+      publisher: 'Plan B',
+      minPlayers: '2',
+      status: 'wishlist' as const,
+      purchasePlace: 'Philibert',
+      tags: ['familial'],
+      notes: 'x',
+    };
+    expect(nextGameForm(prev)).toEqual({ ...emptyGameForm(), publisher: 'Plan B', status: 'wishlist', purchasePlace: 'Philibert', tags: ['familial'] });
   });
 });
