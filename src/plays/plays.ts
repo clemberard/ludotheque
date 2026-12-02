@@ -255,6 +255,52 @@ export function lastPlayOf(plays: Play[], gameId: ID): Play | undefined {
   return last;
 }
 
+/** Participants repris d'une partie : joueurs actifs, équipes gardées, scores et gagnants vidés. */
+function carriedParticipants(play: Play, players: Player[]): ParticipantForm[] {
+  const active = new Set(players.filter((p) => !p.archived).map((p) => p.id));
+  return play.participants
+    .filter((x) => active.has(x.playerId))
+    .map((x) => ({ playerId: x.playerId, score: '', team: play.mode === 'teams' ? (x.team ?? '') : '', winner: false }));
+}
+
+/**
+ * « Rejouer » : même jeu, extensions, mode, joueurs (et équipes) et lieu,
+ * à la date donnée. Scores, gagnants, durée, notes et photos repartent de zéro.
+ */
+export function replayForm(play: Play, players: Player[], date: string): PlayFormValues {
+  return {
+    ...emptyPlayForm(date, play.gameId, play.mode),
+    expansionIds: play.expansionIds ?? [],
+    location: play.location ?? '',
+    participants: carriedParticipants(play, players),
+  };
+}
+
+/**
+ * Joueurs proposés pour une nouvelle partie de ce jeu : ceux de la dernière
+ * partie, « moi » toujours inclus (en premier).
+ */
+export function suggestedParticipants(plays: Play[], players: Player[], gameId: ID): ParticipantForm[] {
+  const me = players.find((p) => p.isMe && !p.archived);
+  const last = gameId ? lastPlayOf(plays, gameId) : undefined;
+  const carried = last ? carriedParticipants(last, players) : [];
+  if (me && !carried.some((x) => x.playerId === me.id)) carried.unshift({ playerId: me.id, score: '', team: '', winner: false });
+  return carried;
+}
+
+/** Nouvelle partie (éventuellement pour un jeu) : mode et joueurs de la dernière partie de ce jeu. */
+export function newPlayForm(plays: Play[], players: Player[], date: string, gameId = ''): PlayFormValues {
+  const last = gameId ? lastPlayOf(plays, gameId) : undefined;
+  return { ...emptyPlayForm(date, gameId, last?.mode), participants: suggestedParticipants(plays, players, gameId) };
+}
+
+/** Les joueurs n'ont pas été touchés : personne, ou seulement « moi », sans score ni équipe. */
+export function hasDefaultParticipants(v: Pick<PlayFormValues, 'participants'>, players: Player[]): boolean {
+  const me = players.find((p) => p.isMe && !p.archived);
+  const ps = v.participants;
+  return ps.length === 0 || (ps.length === 1 && ps[0]!.playerId === me?.id && !ps[0]!.score.trim() && !ps[0]!.team.trim());
+}
+
 export function locations(plays: Play[]): string[] {
   return distinctValues(plays.map((p) => p.location));
 }

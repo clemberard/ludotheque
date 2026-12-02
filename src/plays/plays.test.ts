@@ -5,6 +5,9 @@ import {
   detectWinners,
   detectWinningTeam,
   emptyPlayForm,
+  hasDefaultParticipants,
+  newPlayForm,
+  replayForm,
   lastPlayOf,
   nextPhotoPaths,
   nextPlayerColor,
@@ -149,5 +152,47 @@ describe('suggestions et joueurs', () => {
 
   it('couleur de joueur : première libre', () => {
     expect(nextPlayerColor(data.players)).toBe('#0891b2');
+  });
+});
+
+describe('rejouer et joueurs suggérés', () => {
+  const pl = (id: string) => data.plays.find((x) => x.id === id)!;
+  const ids = (v: PlayFormValues) => v.participants.map((x) => x.playerId);
+
+  it('replayForm reprend jeu, extensions, mode, joueurs, équipes et lieu — pas le reste', () => {
+    const v = replayForm(pl('pl-2'), data.players, '2026-12-02');
+    expect(v).toEqual({
+      ...emptyPlayForm('2026-12-02', 'g-7wd', 'competitive'),
+      expansionIds: ['g-7wd-pantheon'],
+      location: 'Maison',
+      participants: [p('p-moi'), p('p-julie')],
+    });
+    const teams = replayForm(pl('pl-4'), data.players, '2026-12-02');
+    expect(teams.mode).toBe('teams');
+    expect(teams.winningTeam).toBe('');
+    expect(teams.participants.map((x) => x.team)).toEqual(['Rouge', 'Rouge', 'Bleu', 'Bleu']);
+  });
+
+  it('les joueurs archivés ne sont pas repris', () => {
+    const players = data.players.map((x) => (x.id === 'p-julie' ? { ...x, archived: true } : x));
+    expect(ids(replayForm(pl('pl-6'), players, '2026-12-02'))).toEqual(['p-moi', 'p-sarah']);
+  });
+
+  it('nouvelle partie d’un jeu : joueurs de sa dernière partie, « moi » toujours inclus', () => {
+    expect(ids(newPlayForm(data.plays, data.players, '2026-12-02', 'g-azul'))).toEqual(['p-moi', 'p-julie', 'p-sarah']);
+    expect(newPlayForm(data.plays, data.players, '2026-12-02', 'g-codenames').mode).toBe('teams');
+    // Jeu jamais joué ou pas de jeu : seulement moi.
+    expect(ids(newPlayForm(data.plays, data.players, '2026-12-02', 'g-terraforming'))).toEqual(['p-moi']);
+    expect(ids(newPlayForm(data.plays, data.players, '2026-12-02'))).toEqual(['p-moi']);
+    // « Moi » absent de la dernière partie : ajouté en premier.
+    const plays = [...data.plays, { ...pl('pl-6'), id: 'pl-7', date: '2026-12-01', participants: [{ playerId: 'p-julie' }] }];
+    expect(ids(newPlayForm(plays, data.players, '2026-12-02', 'g-azul'))).toEqual(['p-moi', 'p-julie']);
+  });
+
+  it('hasDefaultParticipants', () => {
+    expect(hasDefaultParticipants({ participants: [] }, data.players)).toBe(true);
+    expect(hasDefaultParticipants({ participants: [p('p-moi')] }, data.players)).toBe(true);
+    expect(hasDefaultParticipants({ participants: [p('p-moi', '12')] }, data.players)).toBe(false);
+    expect(hasDefaultParticipants({ participants: [p('p-julie')] }, data.players)).toBe(false);
   });
 });

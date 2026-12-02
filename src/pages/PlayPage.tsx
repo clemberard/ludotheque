@@ -9,6 +9,7 @@ import { usePhotoUrl } from '../hooks/usePhotoUrl';
 import { useCanEdit } from '../hooks/useCanEdit';
 import { formatDate } from '../lib/dates';
 import { formatDuration } from '../lib/format';
+import { ReplayIcon } from '../components/Icons';
 import type { Participant } from '../data/schema';
 
 function Photo({ path }: { path: string }) {
@@ -125,6 +126,11 @@ export function PlayPage() {
 
       {canEdit && (
         <div className="flex flex-wrap items-center gap-2">
+          {game && (
+            <Link to={`/parties/nouvelle?depuis=${play.id}`} className={`${linkButton} gap-1.5 bg-indigo-600 text-white hover:bg-indigo-700 dark:hover:bg-indigo-500`}>
+              <ReplayIcon className="size-4" /> Rejouer
+            </Link>
+          )}
           <Link to={`/parties/${play.id}/modifier`} className={`${linkButton} border border-stone-300 bg-card hover:bg-stone-50`}>
             Modifier
           </Link>

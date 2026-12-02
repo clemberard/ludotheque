@@ -8,7 +8,7 @@ import { formatDate, parseISODate, todayISO } from '../lib/dates';
 import { useData } from '../store/useData';
 import { PageHeader } from '../components/PageHeader';
 import { PlayRow } from '../components/PlayRow';
-import { PlusIcon } from '../components/Icons';
+import { PlusIcon, ReplayIcon } from '../components/Icons';
 import { plural } from '../lib/format';
 import { normalize } from '../lib/text';
 import { useCanEdit } from '../hooks/useCanEdit';
@@ -116,10 +116,20 @@ export function PlaysPage() {
             ) : (
               <ul className="-mx-3 -my-3 divide-y divide-stone-100">
                 {dayPlays.map((play) => (
-                  <li key={play.id}>
-                    <Link to={`/parties/${play.id}`} className="block hover:bg-stone-50">
+                  <li key={play.id} className="flex items-center">
+                    <Link to={`/parties/${play.id}`} className="block min-w-0 flex-1 hover:bg-stone-50">
                       <PlayRow play={play} game={gamesById.get(play.gameId)} players={playersById} expansions={gamesById} />
                     </Link>
+                    {canEdit && gamesById.has(play.gameId) && (
+                      <Link
+                        to={`/parties/nouvelle?depuis=${play.id}`}
+                        title="Rejouer (mêmes joueurs, aujourd’hui)"
+                        aria-label={`Rejouer à ${gamesById.get(play.gameId)!.name} avec les mêmes joueurs`}
+                        className="mr-2 shrink-0 rounded-lg p-2 text-stone-400 hover:bg-stone-100 hover:text-indigo-700"
+                      >
+                        <ReplayIcon className="size-5" />
+                      </Link>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -176,10 +186,20 @@ export function PlaysPage() {
               </h2>
               <ul className="divide-y divide-stone-200 overflow-hidden rounded-2xl border border-stone-200 bg-card">
                 {list.map((play) => (
-                  <li key={play.id}>
-                    <Link to={`/parties/${play.id}`} className="block hover:bg-stone-50">
+                  <li key={play.id} className="flex items-center">
+                    <Link to={`/parties/${play.id}`} className="block min-w-0 flex-1 hover:bg-stone-50">
                       <PlayRow play={play} game={gamesById.get(play.gameId)} players={playersById} expansions={gamesById} />
                     </Link>
+                    {canEdit && gamesById.has(play.gameId) && (
+                      <Link
+                        to={`/parties/nouvelle?depuis=${play.id}`}
+                        title="Rejouer (mêmes joueurs, aujourd’hui)"
+                        aria-label={`Rejouer à ${gamesById.get(play.gameId)!.name} avec les mêmes joueurs`}
+                        className="mr-2 shrink-0 rounded-lg p-2 text-stone-400 hover:bg-stone-100 hover:text-indigo-700"
+                      >
+                        <ReplayIcon className="size-5" />
+                      </Link>
+                    )}
                   </li>
                 ))}
               </ul>

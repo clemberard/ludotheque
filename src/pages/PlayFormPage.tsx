@@ -10,11 +10,14 @@ import { playSummaries } from '../collection/library';
 import { expansionsOf } from '../collection/games';
 import {
   buildPlay,
-  emptyPlayForm,
   findPlayerByName,
+  hasDefaultParticipants,
   lastPlayOf,
   locations,
   newPlayer,
+  newPlayForm,
+  replayForm,
+  suggestedParticipants,
   nextPhotoPaths,
   playToForm,
   recentPlayers,
@@ -29,7 +32,7 @@ import {
 } from '../plays/plays';
 import type { Play, Player } from '../data/schema';
 import type { Op } from '../data/ops';
-import { nowISO, todayISO } from '../lib/dates';
+import { formatDate, nowISO, todayISO } from '../lib/dates';
 import { imageExtension } from '../lib/image';
 import { useCanEdit } from '../hooks/useCanEdit';
 
@@ -53,14 +56,20 @@ export function PlayFormPage() {
   const canEdit = useCanEdit();
 
   const existing = id ? plays.find((p) => p.id === id) : undefined;
-  const me = players.find((p) => p.isMe && !p.archived);
 
+  // « Rejouer » : /parties/nouvelle?depuis=<playId>
+  const source = !id ? plays.find((p) => p.id === params.get('depuis')) : undefined;
   const [values, setValues] = useState<PlayFormValues>(() => {
     if (existing) return playToForm(existing);
-    const gameId = params.get('jeu') ?? '';
-    const last = gameId ? lastPlayOf(plays, gameId) : undefined;
     const date = /^\d{4}-\d{2}-\d{2}$/.test(params.get('date') ?? '') ? params.get('date')! : todayISO();
-    return emptyPlayForm(date, gameId, last?.mode, me ? [me.id] : []);
+    if (source) return replayForm(source, players, date);
+    return newPlayForm(plays, players, date, params.get('jeu') ?? '');
+  });
+  /** Jeu dont on a repris les joueurs de la dernière partie (pour l'indiquer). */
+  const [playersFrom, setPlayersFrom] = useState<string | undefined>(() => {
+    if (existing || source) return undefined;
+    const gameId = params.get('jeu');
+    return gameId && lastPlayOf(plays, gameId) ? gameId : undefined;
   });
   const loadedFor = useRef(existing?.id);
   useEffect(() => {
@@ -109,11 +118,17 @@ export function PlayFormPage() {
     if (!existing) {
       const last = lastPlayOf(plays, gameId);
       if (last) patch.mode = last.mode;
+      // Joueurs pas encore choisis : on reprend ceux de la dernière partie de ce jeu.
+      if (last && hasDefaultParticipants(values, players)) {
+        patch.participants = suggestedParticipants(plays, players, gameId);
+        setPlayersFrom(gameId);
+      } else if (playersFrom) setPlayersFrom(undefined);
     }
     update(patch);
   };
 
   const togglePlayer = (playerId: string) => {
+    setPlayersFrom(undefined);
     const has = values.participants.some((p) => p.playerId === playerId);
     update({
       participants: has
@@ -175,6 +190,13 @@ export function PlayFormPage() {
     <>
       <PageHeader title={existing ? 'Modifier la partie' : 'Nouvelle partie'} />
       {!canEdit && <div className="mb-4"><Alert tone="warning">Les données sont en lecture seule : modification impossible.</Alert></div>}
+      {source && (
+        <div className="mb-4">
+          <Alert tone="info">
+            Reprise de la partie du {formatDate(source.date)} : mêmes joueurs{source.location ? ', même lieu' : ''}, scores à saisir.
+          </Alert>
+        </div>
+      )}
 
       <form onSubmit={(e) => void submit(e)} noValidate>
         <Section title="Jeu">
@@ -256,6 +278,9 @@ export function PlayFormPage() {
             />
             <Button onClick={addPlayer} disabled={!newName.trim()}>Ajouter</Button>
           </div>
+          {playersFrom && playersFrom === values.gameId && (
+            <p className="mt-2 text-xs text-stone-500">Joueurs repris de la dernière partie de {game?.name ?? 'ce jeu'}.</p>
+          )}
           {errors.participants && <p className="mt-2 text-xs text-red-700">{errors.participants}</p>}
 
           {/* Une ligne par participant */}
