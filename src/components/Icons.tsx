@@ -78,6 +78,14 @@ export const ChevronRightIcon = (p: IconProps) => (
   </Icon>
 );
 
+export const ShuffleIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M3 7h3.5c2 0 3.2 1 4.3 2.6l2.4 4.8c1.1 1.6 2.3 2.6 4.3 2.6H21" />
+    <path d="M3 17h3.5c1.4 0 2.4-.5 3.2-1.3M14.3 8.3c.8-.8 1.8-1.3 3.2-1.3H21" />
+    <path d="m18 4 3 3-3 3M18 14l3 3-3 3" />
+  </Icon>
+);
+
 export const ReplayIcon = (p: IconProps) => (
   <Icon {...p}>
     <path d="M4 12a8 8 0 1 0 2.4-5.7" />

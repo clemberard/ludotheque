@@ -3,7 +3,7 @@ import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { useData } from '../store/useData';
 import { GameThumb } from '../components/GameThumb';
 import { PageHeader } from '../components/PageHeader';
-import { PlusIcon } from '../components/Icons';
+import { PlusIcon, ShuffleIcon } from '../components/Icons';
 import { Alert } from '../components/ui';
 import {
   activeFilterCount,
@@ -86,6 +86,14 @@ export function LibraryPage() {
         subtitle={status === 'loading' && games.length === 0 ? 'Chargement…' : plural(ownedCount, 'jeu', 'jeux') + ' dans la collection'}
         actions={
           <div className="flex shrink-0 items-center gap-2">
+            <Link
+              to="/hasard"
+              title="On joue à quoi ?"
+              aria-label="On joue à quoi ?"
+              className="inline-flex items-center rounded-lg border border-stone-300 bg-card p-2 text-stone-600 shadow-xs hover:bg-stone-50"
+            >
+              <ShuffleIcon className="size-5" />
+            </Link>
             {canEdit && (
               <>
                 <Link

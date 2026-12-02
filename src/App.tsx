@@ -6,6 +6,7 @@ import { LibraryPage } from './pages/LibraryPage';
 import { GamePage } from './pages/GamePage';
 import { GameFormPage } from './pages/GameFormPage';
 import { BulkGamesPage } from './pages/BulkGamesPage';
+import { RandomPage } from './pages/RandomPage';
 import { PlaysPage } from './pages/PlaysPage';
 import { PlayFormPage } from './pages/PlayFormPage';
 import { PlayPage } from './pages/PlayPage';
@@ -28,6 +29,7 @@ export default function App() {
         <Route index element={<LibraryPage />} />
         <Route path="jeux/nouveau" element={<GameFormPage key="new" />} />
         <Route path="jeux/lot" element={<BulkGamesPage />} />
+        <Route path="hasard" element={<RandomPage />} />
         <Route path="jeux/:id" element={<GamePage />} />
         <Route path="jeux/:id/modifier" element={<GameFormPage key="edit" />} />
         <Route path="parties" element={<PlaysPage />} />

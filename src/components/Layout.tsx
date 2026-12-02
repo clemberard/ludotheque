@@ -1,6 +1,6 @@
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import type { ComponentType, SVGProps } from 'react';
-import { ChartIcon, DiceIcon, LibraryIcon, MenuIcon, PlusIcon, SettingsIcon, UsersIcon } from './Icons';
+import { ChartIcon, DiceIcon, LibraryIcon, MenuIcon, PlusIcon, SettingsIcon, ShuffleIcon, UsersIcon } from './Icons';
 import { StatusBanner, UpdateBanner } from './StatusBanner';
 import { SyncBadge } from './SyncBadge';
 import { useData } from '../store/useData';
@@ -18,6 +18,7 @@ const desktopNav: NavItem[] = [
   { to: '/', label: 'Ludothèque', icon: LibraryIcon, end: true, also: '/jeux' },
   { to: '/parties', label: 'Parties', icon: DiceIcon, end: true },
   { to: '/stats', label: 'Stats', icon: ChartIcon },
+  { to: '/hasard', label: 'On joue à quoi ?', icon: ShuffleIcon },
   { to: '/joueurs', label: 'Joueurs', icon: UsersIcon },
   { to: '/parametres', label: 'Paramètres', icon: SettingsIcon },
 ];

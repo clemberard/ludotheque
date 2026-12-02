@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom';
-import { ChevronRightIcon, SettingsIcon, UsersIcon } from '../components/Icons';
+import { ChevronRightIcon, SettingsIcon, ShuffleIcon, UsersIcon } from '../components/Icons';
 import { PageHeader } from '../components/PageHeader';
 
 const links = [
+  { to: '/hasard', label: 'On joue à quoi ?', icon: ShuffleIcon },
   { to: '/joueurs', label: 'Joueurs', icon: UsersIcon },
   { to: '/parametres', label: 'Paramètres', icon: SettingsIcon },
 ];
