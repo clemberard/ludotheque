@@ -30,7 +30,7 @@ export function playSummaries(plays: Play[]): Map<ID, GamePlaySummary> {
 export const isLent = (g: Pick<Game, 'loan'>) => !!g.loan && !g.loan.returnedAt;
 
 export type StatusFilter = Game['status'] | 'all';
-export type SortKey = 'name' | 'lastPlayed' | 'playCount' | 'purchaseDate';
+export type SortKey = 'name' | 'lastPlayed' | 'playCount' | 'purchaseDate' | 'added';
 
 export interface LibraryFilters {
   q: string;
@@ -53,7 +53,7 @@ export const defaultFilters: LibraryFilters = {
 };
 
 const STATUSES: StatusFilter[] = ['owned', 'wishlist', 'sold', 'given', 'all'];
-const SORTS: SortKey[] = ['name', 'lastPlayed', 'playCount', 'purchaseDate'];
+const SORTS: SortKey[] = ['name', 'lastPlayed', 'playCount', 'purchaseDate', 'added'];
 
 const positive = (v: string | null) => {
   const n = Number(v);
@@ -140,6 +140,7 @@ export function filterGames(games: Game[], summaries: Map<ID, GamePlaySummary>, 
     playCount: (a, b) => count(b) - count(a) || byName(a, b),
     lastPlayed: (a, b) => desc(last(a), last(b)) || byName(a, b),
     purchaseDate: (a, b) => desc(bought(a), bought(b)) || byName(a, b),
+    added: (a, b) => desc(a.createdAt, b.createdAt) || byName(a, b),
   };
   return result.sort(sorters[f.sort]);
 }

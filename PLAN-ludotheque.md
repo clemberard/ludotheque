@@ -197,6 +197,44 @@ Navigation : barre d'onglets en bas sur mobile (Ludothèque, Parties, + Nouvelle
 - PWA installable sur téléphone (manifest + service worker), mode sombre.
 - Connexion par device flow GitHub (en gardant le token en secours).
 
+> Les phases 7 à 10 ont été ajoutées après l'usage réel : saisir toute la collection jeu par jeu est trop long. On reste sur une saisie **sans API externe** (§5).
+
+**Phase 7 — Ajout de jeux en lot**
+- Nouvel écran `/jeux/lot` (« Ajouter plusieurs jeux »), accessible depuis le bouton « Plusieurs » à côté de « Ajouter » dans la Ludothèque, depuis le formulaire « Nouveau jeu » et depuis l'état « ludothèque vide ».
+- Une grande zone de texte : **un jeu par ligne**. Seul le nom est requis.
+- Syntaxe courte optionnelle, analysée en fin de ligne, dans n'importe quel ordre :
+  - joueurs : `2-4`, `2–4 j`, `1j` ou `solo` → `minPlayers` / `maxPlayers` ;
+  - durée : `45'`, `45 min` ou `1h30` → `playTimeMin` ;
+  - année : `(2017)` → `year` ;
+  - prix : `34,90 €` ou `35€` → `purchase.price` ;
+  - tags : `#famille #coop` → `tags`.
+  - Exemple : `Azul 2-4 45' (2017) #famille`.
+- Options communes à tout le lot : statut (possédé par défaut / envie), date et lieu d'achat, tags ajoutés à chaque jeu.
+- **Aperçu avant validation** : un tableau qui montre ce qui a été compris pour chaque ligne (nom, joueurs, durée…), avec les lignes ignorées (vides) et les **doublons** signalés, qu'ils soient déjà dans la collection ou présents deux fois dans le lot. Comparaison via `normalize()`, sans accents ni casse. Les doublons sont décochés par défaut, une case par ligne.
+- Enregistrement : **un seul `apply()` avec N ops `upsert`**, donc un seul commit (`Jeux ajoutés : 12 jeux`). Chaque jeu passe par `gameSchema`.
+- Code : parseur pur `parseGameLine(line)` / `parseGameList(text, games)` dans `src/collection/bulk.ts`, **testé avec Vitest** (accents, tirets longs, virgule décimale, lignes ambiguës comme « 7 Wonders », où un nombre en début de nom ne doit pas être pris pour des joueurs).
+- Après l'enregistrement : retour à la Ludothèque, triée par « Ajout récent » (nouveau tri sur `createdAt`), avec un message « 12 jeux ajoutés ».
+
+**Phase 8 — Formulaire jeu « en série »**
+- Bouton **« Enregistrer et ajouter un autre »** (création uniquement). Il enregistre, vide le formulaire, remet le focus sur le nom et affiche un message bref « Azul ajouté ».
+- Reprise des valeurs utiles du jeu précédent : type (et jeu de base, pour saisir plusieurs extensions), statut, date et lieu d'achat, éditeur, tags. Un lien « Tout effacer » remet le formulaire à zéro.
+- Formulaire allégé : seuls « L'essentiel » et « Caractéristiques » sont ouverts. « Image », « Achat » et « Notes » sont **repliés** (`<details>`), mais ouverts d'office en modification si un champ est rempli.
+- **Alerte doublon** sous le champ nom : « Un jeu nommé “Azul” existe déjà », avec un lien vers sa fiche. L'alerte n'empêche pas d'enregistrer.
+- La touche Entrée dans le champ nom enregistre (déjà le cas via le `<form>`). Sur mobile, `enterkeyhint="done"`.
+
+**Phase 9 — « Rejouer » une partie**
+- Sur la fiche partie (bouton) et dans l'historique (icône en bout de ligne) : **« Rejouer »**. Il ouvre `/parties/nouvelle?depuis=<playId>`, prérempli avec le même jeu, les extensions, le mode, les joueurs (et les équipes) et le lieu. La date est celle du jour ; les scores, gagnants, durée, notes et photos sont vides.
+- Sur la fiche jeu, « Nouvelle partie » préremplit aussi **les joueurs** de la dernière partie de ce jeu, pas seulement le mode (`lastPlayOf` existe déjà). Le joueur « moi » est toujours inclus.
+- Code : fonction pure `replayForm(play, today)` dans `src/plays/plays.ts`, testée. Les joueurs archivés sont ignorés.
+
+**Phase 10 — « On joue à quoi ? »**
+- Nouvel écran `/hasard`, accessible depuis le menu « Plus », la barre latérale desktop et la Ludothèque (bouton dé).
+- Critères : nombre de joueurs (pris en compte pour les extensions comme pour le jeu de base, avec la plage min–max), temps disponible (durée max), tags facultatifs, inclure ou non les jeux prêtés (exclus par défaut). Seuls les jeux `owned` et de base.
+- Tirage **pondéré** : plus de poids aux jeux jamais joués et à ceux qui ne sont pas sortis depuis longtemps, moins à ceux joués récemment. Une case « Tirage purement aléatoire » coupe la pondération. Les jeux sans nombre de joueurs ou sans durée renseignés restent tirables, mais signalés.
+- Résultat : la carte du jeu, la raison du choix (« Jamais joué », « Pas sorti depuis 8 mois ») et les boutons **« Un autre »** (sans retirer le même deux fois de suite) et **« Lancer la partie »**, qui ouvre la nouvelle partie avec ce jeu.
+- Code : `eligibleGames(games, criteria)` et `weightedPick(candidates, plays, today, random)` dans `src/collection/pick.ts`. L'aléa est injecté pour des **tests Vitest** déterministes.
+- Les critères sont mémorisés dans l'URL, comme les filtres de la Ludothèque.
+
 ## 11. Critères de qualité
 
 - `npm run build` et `npm run test` passent à chaque phase.

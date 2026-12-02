@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { useData } from '../store/useData';
 import { GameThumb } from '../components/GameThumb';
 import { PageHeader } from '../components/PageHeader';
 import { PlusIcon } from '../components/Icons';
+import { Alert } from '../components/ui';
 import {
   activeFilterCount,
   defaultFilters,
@@ -37,6 +38,7 @@ const sortOptions: { value: SortKey; label: string }[] = [
   { value: 'lastPlayed', label: 'Dernière partie' },
   { value: 'playCount', label: 'Nombre de parties' },
   { value: 'purchaseDate', label: 'Date d’achat' },
+  { value: 'added', label: 'Ajout récent' },
 ];
 
 const durationOptions = [15, 30, 45, 60, 90, 120];
@@ -58,6 +60,8 @@ export function LibraryPage() {
   const plays = useData((s) => s.data.plays);
   const status = useData((s) => s.status);
   const canEdit = useCanEdit();
+  // Message laissé par l'écran précédent (ex. « 12 jeux ajoutés. »).
+  const flash = (useLocation().state as { flash?: string } | null)?.flash;
 
   const [params, setParams] = useSearchParams();
   const filters = useMemo(() => filtersFromParams(params), [params]);
@@ -81,17 +85,33 @@ export function LibraryPage() {
         title="Ludothèque"
         subtitle={status === 'loading' && games.length === 0 ? 'Chargement…' : plural(ownedCount, 'jeu', 'jeux') + ' dans la collection'}
         actions={
-          canEdit && (
-            <Link
-              to="/jeux/nouveau"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 dark:hover:bg-indigo-500"
-            >
-              <PlusIcon className="size-4" />
-              <span>Ajouter</span>
-            </Link>
-          )
+          <div className="flex shrink-0 items-center gap-2">
+            {canEdit && (
+              <>
+                <Link
+                  to="/jeux/lot"
+                  className="inline-flex items-center rounded-lg border border-stone-300 bg-card px-3 py-2 text-sm font-medium shadow-xs hover:bg-stone-50"
+                >
+                  Plusieurs
+                </Link>
+                <Link
+                  to="/jeux/nouveau"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 dark:hover:bg-indigo-500"
+                >
+                  <PlusIcon className="size-4" />
+                  <span>Ajouter</span>
+                </Link>
+              </>
+            )}
+          </div>
         }
       />
+
+      {flash && (
+        <div className="mb-3">
+          <Alert tone="success">{flash}</Alert>
+        </div>
+      )}
 
       {/* Recherche + tri + bascule filtres */}
       <div className="mb-3 flex flex-wrap gap-2">
@@ -198,9 +218,14 @@ export function LibraryPage() {
             <>
               <p>Ta ludothèque est vide.</p>
               {canEdit && (
-                <Link to="/jeux/nouveau" className="mt-2 inline-block font-medium text-indigo-700 hover:underline">
-                  Ajouter ton premier jeu
-                </Link>
+                <p className="mt-2 space-x-3">
+                  <Link to="/jeux/lot" className="font-medium text-indigo-700 hover:underline">
+                    Coller une liste de jeux
+                  </Link>
+                  <Link to="/jeux/nouveau" className="font-medium text-indigo-700 hover:underline">
+                    Ajouter un jeu
+                  </Link>
+                </p>
               )}
             </>
           ) : (
