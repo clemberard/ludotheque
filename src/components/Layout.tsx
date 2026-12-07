@@ -79,11 +79,14 @@ export function Layout() {
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      {/* Bande sous la barre d'état iOS : le contenu ne défile plus sous l'heure et la batterie. */}
+      <div aria-hidden="true" className="fixed inset-x-0 top-0 z-30 h-[env(safe-area-inset-top)] bg-page md:hidden" />
+
+      <div className="flex min-w-0 flex-1 flex-col pt-[env(safe-area-inset-top)] md:pt-0">
         <UpdateBanner />
         <StatusBanner />
         {/* Pastille de synchro (mobile) : dans le flux, au-dessus du contenu, pour ne rien recouvrir. */}
-        <div className="flex justify-end px-4 pt-[max(0.5rem,env(safe-area-inset-top))] empty:hidden md:hidden">
+        <div className="flex justify-end px-4 pt-2 empty:hidden md:hidden">
           <SyncBadge compact />
         </div>
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-4 pb-[calc(var(--mobile-nav-h)+1.5rem)] md:px-8 md:pt-8 md:pb-10">
