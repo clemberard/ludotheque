@@ -23,6 +23,21 @@ html {
 }
 
 /*
+ * Champs date sur iOS : Safari leur impose une largeur minimale et une hauteur
+ * propres (plus larges que la colonne, plus hauts que les autres champs, et
+ * hauteur différente quand le champ est vide). On les aligne sur les autres.
+ */
+input[type='date'] {
+  -webkit-appearance: none;
+  appearance: none;
+  min-width: 0;
+}
+input[type='date']::-webkit-date-and-time-value {
+  min-height: 1.5em;
+  text-align: left;
+}
+
+/*
  * Mode sombre : les teintes sont redéfinies plutôt que doublées de `dark:` dans
  * chaque composant. Les fonds clairs (50–300) deviennent sombres, les encres
  * foncées (700–950) deviennent claires ; les tons moyens (400–600, boutons)
