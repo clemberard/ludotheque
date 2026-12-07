@@ -37,7 +37,7 @@ export function Layout() {
   const active = (isActive: boolean, also?: string) => isActive || (!!also && pathname.startsWith(also));
 
   return (
-    <div className="min-h-dvh md:flex">
+    <div className="min-h-dvh overflow-x-clip md:flex">
       {/* Barre latérale (desktop) */}
       <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-stone-200 bg-card px-3 py-5 md:flex">
         <div className="mb-6 flex items-center gap-2 px-3">
@@ -82,10 +82,11 @@ export function Layout() {
       <div className="flex min-w-0 flex-1 flex-col">
         <UpdateBanner />
         <StatusBanner />
-        <div className="pointer-events-none fixed top-3 right-3 z-20 md:hidden [&>*]:pointer-events-auto">
+        {/* Pastille de synchro (mobile) : dans le flux, au-dessus du contenu, pour ne rien recouvrir. */}
+        <div className="flex justify-end px-4 pt-[max(0.5rem,env(safe-area-inset-top))] empty:hidden md:hidden">
           <SyncBadge compact />
         </div>
-        <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-4 pb-28 md:px-8 md:pt-8 md:pb-10">
+        <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-4 pb-[calc(var(--mobile-nav-h)+1.5rem)] md:px-8 md:pt-8 md:pb-10">
           <Outlet />
         </main>
       </div>
@@ -108,7 +109,7 @@ export function Layout() {
                   }
                 >
                   {primary ? (
-                    <span className="-mt-5 flex size-12 items-center justify-center rounded-full bg-indigo-600 text-white shadow-lg ring-4 ring-white">
+                    <span className="-mt-5 flex size-12 items-center justify-center rounded-full bg-indigo-600 text-white shadow-lg ring-4 ring-card">
                       <Icon className="size-6" />
                     </span>
                   ) : (

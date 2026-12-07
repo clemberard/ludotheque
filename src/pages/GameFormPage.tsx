@@ -322,7 +322,7 @@ export function GameFormPage() {
         )}
 
         {/* Barre d'actions collée en bas, au-dessus des onglets sur mobile */}
-        <div className="sticky bottom-20 z-10 flex flex-wrap items-center justify-end gap-2 rounded-2xl border border-stone-200 bg-card/95 p-3 shadow-lg backdrop-blur md:bottom-4">
+        <div className="sticky bottom-[calc(var(--mobile-nav-h)+0.75rem)] z-10 flex flex-wrap items-center justify-end gap-2 rounded-2xl border border-stone-200 bg-card/95 p-3 shadow-lg backdrop-blur md:bottom-4">
           {isNew && (
             <button
               type="button"
