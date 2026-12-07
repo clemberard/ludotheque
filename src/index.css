@@ -13,6 +13,15 @@ html {
   -webkit-tap-highlight-color: transparent;
 }
 
+:root {
+  /*
+   * Hauteur occupée par la barre d'onglets mobile, bouton « Nouvelle » surélevé
+   * (-mt-5) et zone de sécurité (barre d'accueil iOS) compris. Sert à placer
+   * les barres « Enregistrer » collantes et la marge basse du contenu.
+   */
+  --mobile-nav-h: calc(5rem + env(safe-area-inset-bottom));
+}
+
 /*
  * Mode sombre : les teintes sont redéfinies plutôt que doublées de `dark:` dans
  * chaque composant. Les fonds clairs (50–300) deviennent sombres, les encres

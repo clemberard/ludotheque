@@ -176,7 +176,7 @@ export function BulkGamesPage() {
         </div>
       )}
 
-      <div className="sticky bottom-20 z-10 flex items-center justify-end gap-2 rounded-2xl border border-stone-200 bg-card/95 p-3 shadow-lg backdrop-blur md:bottom-4">
+      <div className="sticky bottom-[calc(var(--mobile-nav-h)+0.75rem)] z-10 flex items-center justify-end gap-2 rounded-2xl border border-stone-200 bg-card/95 p-3 shadow-lg backdrop-blur md:bottom-4">
         <Link to="/" className="inline-flex items-center rounded-lg px-3.5 py-2 text-sm font-medium text-stone-600 hover:bg-stone-100">
           Annuler
         </Link>
