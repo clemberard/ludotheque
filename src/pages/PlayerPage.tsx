@@ -90,6 +90,9 @@ function HeadToHeadSection({ player, plays, games, players }: { player: Player; 
         </p>
       )}
       {h.lastPlayed && <p className="mt-1 text-xs text-stone-500">Dernière partie ensemble le {formatDate(h.lastPlayed)}.</p>}
+      <Link to={`/duel?a=${player.id}&b=${other.id}`} className="mt-3 inline-block text-sm font-medium text-indigo-700 hover:underline">
+        Ouvrir le duel complet (séries, saison, jeux fétiches) →
+      </Link>
     </Section>
   );
 }

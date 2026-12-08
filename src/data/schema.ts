@@ -56,6 +56,16 @@ export const gameSchema = z
         place: z.string().optional(),
       })
       .optional(),
+    /** Liste d'envies : priorité, prix repéré et lien vers une boutique. */
+    wish: z
+      .strictObject({
+        priority: z.enum(['high', 'medium', 'low']).optional(),
+        price: z.number().min(0).optional(),
+        url: z.url().optional(),
+      })
+      .optional(),
+    /** Note personnelle, de 1 à 5 étoiles. */
+    rating: z.number().int().min(1).max(5).optional(),
     tags: z.array(z.string()).optional(),
     notes: z.string().optional(),
     createdAt: isoDateTime,
@@ -125,6 +135,7 @@ export const metaSchema = z.strictObject({
 export type ID = string;
 export type Game = z.infer<typeof gameSchema>;
 export type GameMedium = NonNullable<Game['medium']>;
+export type WishPriority = NonNullable<NonNullable<Game['wish']>['priority']>;
 export type Player = z.infer<typeof playerSchema>;
 export type Participant = z.infer<typeof participantSchema>;
 export type Play = z.infer<typeof playSchema>;

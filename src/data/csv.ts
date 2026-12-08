@@ -42,7 +42,7 @@ export function gamesCsv(games: Game[]): string {
   const byId = new Map(games.map((g) => [g.id, g]));
   const header = [
     'Nom', 'Type', 'Jeu de base', 'Statut', 'Support', 'Plateforme', 'Format', 'Éditeur', 'Année', 'Joueurs min', 'Joueurs max', 'Durée (min)', 'Âge min',
-    'Score', 'Tags', 'Date d’achat', 'Prix', 'Lieu d’achat', 'Prêté à', 'Prêté depuis', 'Notes', 'Ajouté le', 'Id',
+    'Score', 'Note', 'Tags', 'Date d’achat', 'Prix', 'Lieu d’achat', 'Prêté à', 'Prêté depuis', 'Notes', 'Ajouté le', 'Id',
   ];
   const rows = games.map((g) => {
     const lent = g.loan && !g.loan.returnedAt ? g.loan : undefined;
@@ -61,6 +61,7 @@ export function gamesCsv(games: Game[]): string {
       g.playTimeMin,
       g.minAge,
       g.scoring ? scoringText[g.scoring] : undefined,
+      g.rating,
       g.tags?.join(', '),
       g.purchase?.date,
       g.purchase?.price,

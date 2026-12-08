@@ -50,8 +50,8 @@ describe('filterGames', () => {
   });
 
   it('statut', () => {
-    expect(names({ status: 'wishlist' })).toEqual(['Ark Nova']);
-    expect(names({ status: 'all' })).toHaveLength(7);
+    expect(names({ status: 'wishlist' })).toEqual(['Ark Nova', 'Cascadia']);
+    expect(names({ status: 'all' })).toHaveLength(8);
   });
 
   it('tris : nb de parties, dernière partie, date d’achat (valeurs absentes à la fin)', () => {

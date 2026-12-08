@@ -65,7 +65,7 @@ describe('ludothèque', () => {
   const names = (f: Partial<LibraryFilters>) => filterGames(data.games, summaries, { ...defaultFilters, ...f }).map((g) => g.name);
 
   it('filtre par support et par plateforme', () => {
-    expect(names({ medium: 'video' })).toEqual(['It Takes Two', 'Mario Kart 8 Deluxe', 'Overcooked! 2', 'Super Mario Party Jamboree']);
+    expect(names({ medium: 'video', status: 'owned' })).toEqual(['It Takes Two', 'Mario Kart 8 Deluxe', 'Overcooked! 2', 'Super Mario Party Jamboree']);
     expect(names({ medium: 'video', platform: 'PS5' })).toEqual(['It Takes Two']);
     expect(names({ medium: 'board' })).not.toContain('Mario Kart 8 Deluxe');
     expect(names({})).toContain('Mario Kart 8 Deluxe');
@@ -116,8 +116,8 @@ describe('statistiques', () => {
     expect(video.plays.length + board.plays.length).toBe(data.plays.length);
     expect(video.games.map((g) => g.id)).toContain('g-mk8-pass');
     expect(mostPlayed(video.plays, video.games).map((x) => [x.game.name, x.count])).toEqual([
-      ['Mario Kart 8 Deluxe', 2],
-      ['Overcooked! 2', 1],
+      ['Mario Kart 8 Deluxe', 3],
+      ['Overcooked! 2', 2],
       ['Super Mario Party Jamboree', 1],
     ]);
     expect(filterByMedium(data.games, data.plays, 'all')).toEqual({ games: data.games, plays: data.plays });

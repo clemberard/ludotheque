@@ -6,6 +6,7 @@ import { GameThumb } from '../components/GameThumb';
 import { Button, Section, Segmented, buttonClass, chipClass as chip } from '../components/ui';
 import { GamepadIcon, ShuffleIcon } from '../components/Icons';
 import { hasVideoGames, isVideo, mediumOptions } from '../collection/medium';
+import { StarRating } from '../components/StarRating';
 import { playSummaries } from '../collection/library';
 import { criteriaFromParams, criteriaToParams, eligibleGames, pickReason, weightedPick, type PickCriteria } from '../collection/pick';
 import { distinctValues, normalize } from '../lib/text';
@@ -135,6 +136,11 @@ export function RandomPage() {
               {pickReason(summaries.get(picked.game.id), today)}
             </p>
             <h2 className="mt-2 text-3xl leading-tight font-bold">{picked.game.name}</h2>
+            {picked.game.rating && (
+              <div className="mt-1">
+                <StarRating value={picked.game.rating} size="sm" />
+              </div>
+            )}
             <p className="mt-1 text-sm text-stone-500">
               {isVideo(picked.game) && (
                 <span className="mr-1 inline-flex items-center gap-1 font-semibold text-stone-700 dark:text-stone-300">

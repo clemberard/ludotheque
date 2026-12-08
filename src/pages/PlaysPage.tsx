@@ -4,12 +4,13 @@ import { Button, Field, Section, Segmented, SelectField } from '../components/ui
 import { Heatmap } from '../components/charts/Heatmap';
 import { MonthCalendar } from '../components/charts/MonthCalendar';
 import { playsByDay } from '../stats/history';
-import { formatDate, parseISODate, todayISO } from '../lib/dates';
+import { formatDate, formatDateShort, parseISODate, todayISO } from '../lib/dates';
 import { useData } from '../store/useData';
 import { PageHeader } from '../components/PageHeader';
 import { PlayRow } from '../components/PlayRow';
 import { PlusIcon, ReplayIcon, SearchIcon } from '../components/Icons';
-import { plural } from '../lib/format';
+import { formatDuration, plural } from '../lib/format';
+import { eveningPath, groupEvenings, type Evening } from '../plays/evenings';
 import { compareText, distinctValues } from '../lib/text';
 import { downloadText } from '../lib/download';
 import { csvFileName, playsCsv } from '../data/csv';
@@ -23,6 +24,8 @@ const monthLabel = (date: string) => {
   const s = monthFormat.format(parseISODate(date.slice(0, 7) + '-01'));
   return s.charAt(0).toUpperCase() + s.slice(1);
 };
+
+const eveningMinutes = (e: Evening) => e.plays.reduce((n, p) => n + (p.durationMin ?? 0), 0);
 
 const modeOptions: { value: Play['mode']; label: string }[] = [
   { value: 'competitive', label: 'Compétitif' },
@@ -134,6 +137,24 @@ export function PlaysPage() {
       locations: distinctValues(plays.map((p) => p.location)),
     };
   }, [plays, games, players, gamesById]);
+
+  const row = (play: Play) => (
+    <li key={play.id} className="flex items-center">
+      <Link to={`/parties/${play.id}`} className="block min-w-0 flex-1 transition active:bg-stone-50 md:hover:bg-stone-50">
+        <PlayRow play={play} game={gamesById.get(play.gameId)} players={playersById} expansions={gamesById} />
+      </Link>
+      {canEdit && gamesById.has(play.gameId) && (
+        <Link
+          to={`/parties/nouvelle?depuis=${play.id}`}
+          title="Rejouer (mêmes joueurs, aujourd’hui)"
+          aria-label={`Rejouer à ${gamesById.get(play.gameId)!.name} avec les mêmes joueurs`}
+          className="press mr-2.5 flex size-10 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-indigo-700 hover:bg-indigo-100"
+        >
+          <ReplayIcon className="size-5" />
+        </Link>
+      )}
+    </li>
+  );
 
   const exportCsv = () => downloadText(csvFileName('parties'), playsCsv(filtered, games, players), 'text/csv;charset=utf-8');
 
@@ -288,23 +309,29 @@ export function PlaysPage() {
                 <span className="rounded-full bg-stone-900/5 px-2 py-0.5 font-sans text-xs font-semibold text-stone-500 dark:bg-white/10">{list.length}</span>
               </h2>
               <ul className="card divide-y divide-stone-100 overflow-hidden">
-                {list.map((play) => (
-                  <li key={play.id} className="flex items-center">
-                    <Link to={`/parties/${play.id}`} className="block min-w-0 flex-1 transition active:bg-stone-50 md:hover:bg-stone-50">
-                      <PlayRow play={play} game={gamesById.get(play.gameId)} players={playersById} expansions={gamesById} />
-                    </Link>
-                    {canEdit && gamesById.has(play.gameId) && (
+                {groupEvenings(list).map((evening) =>
+                  evening.plays.length > 1 ? (
+                    // Plusieurs parties le même jour au même lieu : une soirée
+                    <li key={`${evening.date}|${evening.location ?? ''}`} className="border-l-4 border-violet-400">
                       <Link
-                        to={`/parties/nouvelle?depuis=${play.id}`}
-                        title="Rejouer (mêmes joueurs, aujourd’hui)"
-                        aria-label={`Rejouer à ${gamesById.get(play.gameId)!.name} avec les mêmes joueurs`}
-                        className="press mr-2.5 flex size-10 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-indigo-700 hover:bg-indigo-100"
+                        to={eveningPath(evening)}
+                        className="flex items-center justify-between gap-3 bg-violet-50/70 px-3.5 py-2 text-sm transition active:bg-violet-100 md:hover:bg-violet-100 dark:bg-violet-500/10"
                       >
-                        <ReplayIcon className="size-5" />
+                        <span className="min-w-0 truncate font-semibold text-violet-900 dark:text-violet-200">
+                          🌙 Soirée du {formatDateShort(evening.date)}
+                          {evening.location ? ` · ${evening.location}` : ''}
+                        </span>
+                        <span className="shrink-0 text-xs font-medium text-violet-700 dark:text-violet-300">
+                          {plural(evening.plays.length, 'partie')}
+                          {eveningMinutes(evening) ? ` · ${formatDuration(eveningMinutes(evening))}` : ''} →
+                        </span>
                       </Link>
-                    )}
-                  </li>
-                ))}
+                      <ul className="divide-y divide-stone-100">{evening.plays.map(row)}</ul>
+                    </li>
+                  ) : (
+                    row(evening.plays[0]!)
+                  ),
+                )}
               </ul>
             </section>
           ))}
