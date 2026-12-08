@@ -120,7 +120,9 @@ function DeleteSection({ game }: { game: Game }) {
 
   const remove = async () => {
     try {
-      await apply([{ kind: 'delete', collection: 'games', id: game.id }], `Jeu supprimé : ${game.name}`);
+      await apply([{ kind: 'delete', collection: 'games', id: game.id }], `Jeu supprimé : ${game.name}`, {
+        undoLabel: `« ${game.name} » supprimé.`,
+      });
       navigate(game.baseGameId ? `/jeux/${game.baseGameId}` : '/', { replace: true });
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));

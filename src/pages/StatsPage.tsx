@@ -11,6 +11,7 @@ import { PlayerAvatar } from '../components/PlayerAvatar';
 import { GameThumb } from '../components/GameThumb';
 import { filterByPeriod, percent, periodLabel, type Period } from '../stats/common';
 import { costPerPlay, mostPlayed, shelfOfShame, winRates } from '../stats/games';
+import { scoreRecords, tenByTen } from '../stats/records';
 import { currentWeekStreak, longestWeekStreak, playsByMonth, shiftMonth, totalPlayTime } from '../stats/history';
 import { formatDate, todayISO } from '../lib/dates';
 import { formatDuration, formatPrice, plural } from '../lib/format';
@@ -43,6 +44,8 @@ export function StatsPage() {
       current: currentWeekStreak(allPlays, today),
       players: winRates(plays, players),
       coop: plays.filter((p) => p.mode === 'coop'),
+      tenByTen: tenByTen(plays, games),
+      records: scoreRecords(plays, games),
     };
   }, [plays, allPlays, games, players, period, today]);
 
@@ -71,7 +74,17 @@ export function StatsPage() {
 
   return (
     <>
-      <PageHeader title="Statistiques" />
+      <PageHeader
+        title="Statistiques"
+        actions={
+          <Link
+            to="/stats/bilan"
+            className="inline-flex items-center rounded-lg border border-stone-300 bg-card px-3 py-2 text-sm font-medium hover:bg-stone-50"
+          >
+            Bilan de l’année
+          </Link>
+        }
+      />
       {/* Un seul filtre, au-dessus de tout ce qu'il pilote */}
       <div className="mb-4">
         <Segmented label="Période" value={period} onChange={setPeriod} options={periods} />
@@ -148,6 +161,92 @@ export function StatsPage() {
           </p>
         )}
       </Section>
+
+      <div className="grid gap-x-4 lg:grid-cols-2">
+        <Section
+          title="Défi 10×10"
+          description="Jouer 10 jeux différents 10 fois chacun sur la période. Les extensions comptent pour leur jeu de base."
+        >
+          <div className="mb-3 flex items-baseline justify-between gap-3 text-sm">
+            <span>
+              <strong className="text-lg tabular-nums">{s.tenByTen.completed}</strong> / 10 jeux terminés
+            </span>
+            <span className="text-stone-500 tabular-nums">
+              {s.tenByTen.progress} / {s.tenByTen.goal} parties
+            </span>
+          </div>
+          <div
+            role="progressbar"
+            aria-label="Progression du défi 10×10"
+            aria-valuemin={0}
+            aria-valuemax={s.tenByTen.goal}
+            aria-valuenow={s.tenByTen.progress}
+            className="mb-4 h-2 overflow-hidden rounded-full bg-stone-100"
+          >
+            <div className="h-full rounded-full bg-indigo-600" style={{ width: `${(s.tenByTen.progress / s.tenByTen.goal) * 100}%` }} />
+          </div>
+          {s.tenByTen.games.length === 0 ? (
+            <p className="text-sm text-stone-500">Aucune partie sur cette période.</p>
+          ) : (
+            <ol className="space-y-2">
+              {s.tenByTen.games.map(({ game, count, done }) => (
+                <li key={game.id}>
+                  <Link to={`/jeux/${game.id}`} className="flex items-center gap-3 text-sm hover:text-indigo-700">
+                    <span className="w-32 min-w-0 truncate font-medium sm:w-40">{game.name}</span>
+                    <span className="flex flex-1 gap-0.5" aria-hidden="true">
+                      {Array.from({ length: 10 }, (_, i) => (
+                        <span key={i} className={`h-2.5 flex-1 rounded-sm ${i < count ? (done ? 'bg-emerald-500' : 'bg-indigo-500') : 'bg-stone-100'}`} />
+                      ))}
+                    </span>
+                    <span className="w-8 shrink-0 text-right tabular-nums">{done ? '✓' : `${count}`}</span>
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          )}
+        </Section>
+
+        <Section title="Records de score" description="Meilleur score, moyenne et moyenne des gagnants, par jeu, sur la période.">
+          {s.records.length === 0 ? (
+            <p className="text-sm text-stone-500">Aucun score enregistré sur cette période.</p>
+          ) : (
+            <div className="-mx-1 overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="text-left text-xs text-stone-500">
+                    <th className="px-1 py-1.5 font-medium">Jeu</th>
+                    <th className="px-1 py-1.5 text-right font-medium">Record</th>
+                    <th className="px-1 py-1.5 text-right font-medium">Moyenne</th>
+                    <th className="px-1 py-1.5 text-right font-medium">Gagnants</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-stone-100">
+                  {s.records.map((r) => {
+                    const holder = players.find((p) => p.id === r.best.playerId);
+                    return (
+                      <tr key={r.game.id}>
+                        <td className="max-w-40 truncate px-1 py-2">
+                          <Link to={`/jeux/${r.game.id}`} className="font-medium hover:text-indigo-700">
+                            {r.game.name}
+                          </Link>
+                        </td>
+                        <td className="px-1 py-2 text-right">
+                          <Link to={`/parties/${r.best.playId}`} className="hover:text-indigo-700">
+                            <span className="font-semibold tabular-nums">{r.best.score}</span>
+                            <span className="block text-xs text-stone-500">{holder?.name ?? '?'}</span>
+                          </Link>
+                        </td>
+                        <td className="px-1 py-2 text-right tabular-nums">{r.average}</td>
+                        <td className="px-1 py-2 text-right tabular-nums">{r.averageWinning ?? '—'}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Section>
+      </div>
 
       <div className="grid gap-x-4 lg:grid-cols-2">
         <Section title="Coût par partie" description="Prix du jeu et de ses extensions, divisé par le nombre de parties (depuis le début).">

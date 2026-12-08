@@ -10,6 +10,7 @@ import { backupFileName, buildBackup, importOps, parseBackup, type ImportSummary
 import { serialize, type Op } from '../data/ops';
 import { DataValidationError } from '../data/validate';
 import { downloadText } from '../lib/download';
+import { csvFileName, gamesCsv, participationsCsv, playsCsv } from '../data/csv';
 
 const errorMessage = (e: unknown) =>
   e instanceof DataValidationError ? `${e.message}` : e instanceof Error ? e.message : String(e);
@@ -223,6 +224,8 @@ function BackupSection() {
     downloadText(backupFileName(), serialize(buildBackup(data)));
   };
 
+  const csv = (kind: Parameters<typeof csvFileName>[0], text: string) => downloadText(csvFileName(kind), text, 'text/csv;charset=utf-8');
+
   const onFile = async (file: File | undefined) => {
     setError(undefined);
     setDone(undefined);
@@ -254,7 +257,7 @@ function BackupSection() {
   const { summary } = pending ?? {};
 
   return (
-    <Section title="Sauvegarde" description="Un fichier JSON unique avec tous tes jeux, parties et joueurs.">
+    <Section title="Sauvegarde et export" description="La sauvegarde est un fichier JSON unique avec tous tes jeux, parties et joueurs.">
       <div className="flex flex-wrap gap-2">
         <Button onClick={exportAll} disabled={status === 'loading'}>Exporter tout</Button>
         <Button onClick={() => fileInput.current?.click()} disabled={status !== 'ready'}>Importer…</Button>
@@ -265,6 +268,27 @@ function BackupSection() {
           className="hidden"
           onChange={(e) => void onFile(e.target.files?.[0])}
         />
+      </div>
+      <div className="mt-4 border-t border-stone-100 pt-4">
+        <p className="text-sm font-medium">Export pour tableur (CSV)</p>
+        <p className="mt-0.5 mb-3 text-xs text-stone-500">
+          Lisible par Excel, LibreOffice ou Google Sheets. Ce n’est pas une sauvegarde : un CSV ne peut pas être réimporté.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <Button onClick={() => csv('jeux', gamesCsv(data.games))} disabled={status === 'loading' || data.games.length === 0}>
+            Jeux
+          </Button>
+          <Button onClick={() => csv('parties', playsCsv(data.plays, data.games, data.players))} disabled={status === 'loading' || data.plays.length === 0}>
+            Parties
+          </Button>
+          <Button
+            onClick={() => csv('participations', participationsCsv(data.plays, data.games, data.players))}
+            disabled={status === 'loading' || data.plays.length === 0}
+            title="Une ligne par joueur et par partie, pratique pour les tableaux croisés"
+          >
+            Scores par joueur
+          </Button>
+        </div>
       </div>
       {error && <div className="mt-3"><Alert tone="error"><span className="whitespace-pre-line">{error}</span></Alert></div>}
       {done && <div className="mt-3"><Alert tone="success">{done}</Alert></div>}

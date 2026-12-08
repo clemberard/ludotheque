@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { demoDataset } from './demoData';
 import { DataValidationError, parseDataset } from './validate';
-import { applyOps, serialize, touchedCollections } from './ops';
+import { applyOps, inverseOps, serialize, touchedCollections } from './ops';
 import { migrate } from './migrate';
 import type { Game } from './schema';
 
@@ -95,6 +95,32 @@ describe('applyOps', () => {
         { kind: 'upsert', collection: 'games', value: newGame },
       ]),
     ).toEqual(['plays', 'games']);
+  });
+});
+
+describe('inverseOps', () => {
+  const newGame: Game = { id: 'g-new', name: 'Nouveau', kind: 'base', status: 'owned', createdAt: T, updatedAt: T };
+
+  it('annule une suppression', () => {
+    const data = demoDataset();
+    const ops = [{ kind: 'delete', collection: 'plays', id: 'pl-1' } as const];
+    const restored = applyOps(applyOps(data, ops), inverseOps(data, ops));
+    expect(restored.plays).toEqual(data.plays);
+  });
+
+  it('annule un ajout et une modification', () => {
+    const data = demoDataset();
+    const edited = { ...data.games[0]!, name: 'Renommé' };
+    const ops = [
+      { kind: 'upsert', collection: 'games', value: newGame } as const,
+      { kind: 'upsert', collection: 'games', value: edited } as const,
+    ];
+    const restored = applyOps(applyOps(data, ops), inverseOps(data, ops));
+    expect(restored.games).toEqual(data.games);
+  });
+
+  it('ignore la suppression d’un élément inexistant', () => {
+    expect(inverseOps(demoDataset(), [{ kind: 'delete', collection: 'games', id: 'inconnu' }])).toEqual([]);
   });
 });
 

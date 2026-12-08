@@ -55,7 +55,9 @@ export function PlayPage() {
 
   const remove = async () => {
     try {
-      await apply([{ kind: 'delete', collection: 'plays', id: play.id }], `Partie supprimée : ${game?.name ?? '?'} (${play.date})`);
+      await apply([{ kind: 'delete', collection: 'plays', id: play.id }], `Partie supprimée : ${game?.name ?? '?'} (${play.date})`, {
+        undoLabel: `Partie de ${game?.name ?? '?'} supprimée.`,
+      });
       navigate('/parties', { replace: true });
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));

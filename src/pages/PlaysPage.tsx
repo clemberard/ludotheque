@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Section, Segmented } from '../components/ui';
+import { Button, Field, Section, Segmented, SelectField } from '../components/ui';
 import { Heatmap } from '../components/charts/Heatmap';
 import { MonthCalendar } from '../components/charts/MonthCalendar';
 import { playsByDay } from '../stats/history';
@@ -10,9 +10,13 @@ import { PageHeader } from '../components/PageHeader';
 import { PlayRow } from '../components/PlayRow';
 import { PlusIcon, ReplayIcon } from '../components/Icons';
 import { plural } from '../lib/format';
-import { normalize } from '../lib/text';
+import { compareText, distinctValues } from '../lib/text';
+import { downloadText } from '../lib/download';
+import { csvFileName, playsCsv } from '../data/csv';
+import { baseGameId } from '../stats/common';
+import { activeFilterCount, emptyPlayFilters, filterPlays, hasFilters, playFiltersFromParams, playFiltersToParams, type PlayFilters } from '../plays/filter';
 import { useCanEdit } from '../hooks/useCanEdit';
-import type { Play } from '../data/schema';
+import type { Game, Play, Player } from '../data/schema';
 
 const monthFormat = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' });
 const monthLabel = (date: string) => {
@@ -20,44 +24,119 @@ const monthLabel = (date: string) => {
   return s.charAt(0).toUpperCase() + s.slice(1);
 };
 
+const modeOptions: { value: Play['mode']; label: string }[] = [
+  { value: 'competitive', label: 'Compétitif' },
+  { value: 'coop', label: 'Coopératif' },
+  { value: 'teams', label: 'Équipes' },
+];
+
+function FilterPanel({
+  filters,
+  update,
+  clear,
+  options,
+  onExport,
+  exportCount,
+}: {
+  filters: PlayFilters;
+  update: (patch: Partial<PlayFilters>) => void;
+  clear: () => void;
+  options: { games: Game[]; players: Player[]; locations: string[] };
+  onExport: () => void;
+  exportCount: number;
+}) {
+  const count = activeFilterCount(filters);
+  return (
+    <details open={count > 0} className="group mb-4 rounded-2xl border border-stone-200 bg-card">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-2.5 text-sm font-medium [&::-webkit-details-marker]:hidden">
+        <span>
+          Filtres{count > 0 && <span className="ml-1.5 rounded-full bg-indigo-600 px-1.5 py-0.5 text-xs text-white">{count}</span>}
+        </span>
+        <span className="text-stone-400 transition group-open:rotate-180" aria-hidden="true">▾</span>
+      </summary>
+      <div className="grid gap-3 border-t border-stone-100 p-4 sm:grid-cols-2 lg:grid-cols-3">
+        <SelectField label="Joueur" value={filters.player ?? ''} onChange={(e) => update({ player: e.target.value || undefined })}>
+          <option value="">Tous</option>
+          {options.players.map((p) => (
+            <option key={p.id} value={p.id}>{p.name}</option>
+          ))}
+        </SelectField>
+        <SelectField label="Jeu" value={filters.game ?? ''} onChange={(e) => update({ game: e.target.value || undefined })}>
+          <option value="">Tous</option>
+          {options.games.map((g) => (
+            <option key={g.id} value={g.id}>{g.name}</option>
+          ))}
+        </SelectField>
+        <SelectField label="Mode" value={filters.mode ?? ''} onChange={(e) => update({ mode: (e.target.value || undefined) as Play['mode'] | undefined })}>
+          <option value="">Tous</option>
+          {modeOptions.map((m) => (
+            <option key={m.value} value={m.value}>{m.label}</option>
+          ))}
+        </SelectField>
+        <SelectField label="Lieu" value={filters.location ?? ''} onChange={(e) => update({ location: e.target.value || undefined })}>
+          <option value="">Tous</option>
+          {options.locations.map((l) => (
+            <option key={l} value={l}>{l}</option>
+          ))}
+        </SelectField>
+        <Field label="Du" type="date" value={filters.from ?? ''} max={filters.to} onChange={(e) => update({ from: e.target.value || undefined })} />
+        <Field label="Au" type="date" value={filters.to ?? ''} min={filters.from} onChange={(e) => update({ to: e.target.value || undefined })} />
+        <div className="flex flex-wrap items-center gap-2 sm:col-span-2 lg:col-span-3">
+          <Button onClick={onExport} disabled={exportCount === 0}>
+            Exporter {plural(exportCount, 'partie')} en CSV
+          </Button>
+          {(count > 0 || filters.q) && (
+            <Button variant="ghost" onClick={clear}>
+              Effacer les filtres
+            </Button>
+          )}
+        </div>
+      </div>
+    </details>
+  );
+}
+
 export function PlaysPage() {
   const plays = useData((s) => s.data.plays);
   const games = useData((s) => s.data.games);
   const players = useData((s) => s.data.players);
   const canEdit = useCanEdit();
-  const [query, setQuery] = useState('');
 
   const gamesById = useMemo(() => new Map(games.map((g) => [g.id, g])), [games]);
   const playersById = useMemo(() => new Map(players.map((p) => [p.id, p])), [players]);
 
+  // Filtres et vue calendrier gardés dans l'URL (le retour arrière les conserve).
+  const [params, setParams] = useSearchParams();
+  const filters = useMemo(() => playFiltersFromParams(params), [params]);
+  const update = (patch: Partial<PlayFilters>) => setParams((prev) => playFiltersToParams({ ...filters, ...patch }, prev), { replace: true });
+  const filtered = useMemo(() => filterPlays(plays, filters, games, players), [plays, filters, games, players]);
+  const filtering = hasFilters(filters);
+
   /** Parties les plus récentes d'abord, groupées par mois. */
   const months = useMemo(() => {
-    const q = normalize(query);
-    const matches = (p: Play) => {
-      if (!q) return true;
-      const text = [
-        gamesById.get(p.gameId)?.name,
-        p.location,
-        p.notes,
-        ...p.participants.map((x) => playersById.get(x.playerId)?.name),
-      ].join(' ');
-      return normalize(text).includes(q);
-    };
     const groups: { month: string; plays: Play[] }[] = [];
-    for (const p of [...plays].reverse()) {
-      if (!matches(p)) continue;
+    for (const p of [...filtered].reverse()) {
       const month = p.date.slice(0, 7);
       const last = groups.at(-1);
       if (last?.month === month) last.plays.push(p);
       else groups.push({ month, plays: [p] });
     }
     return groups;
-  }, [plays, query, gamesById, playersById]);
+  }, [filtered]);
 
-  const shown = months.reduce((n, m) => n + m.plays.length, 0);
+  // Choix proposés : seulement ce qui apparaît dans les parties.
+  const options = useMemo(() => {
+    const gameIds = new Set(plays.map((p) => baseGameId(p, gamesById)));
+    const playerIds = new Set(plays.flatMap((p) => p.participants.map((x) => x.playerId)));
+    return {
+      games: games.filter((g) => gameIds.has(g.id)).sort((a, b) => compareText(a.name, b.name)),
+      players: players.filter((p) => playerIds.has(p.id)).sort((a, b) => compareText(a.name, b.name)),
+      locations: distinctValues(plays.map((p) => p.location)),
+    };
+  }, [plays, games, players, gamesById]);
 
-  // Vue calendrier (gardée dans l'URL pour le retour arrière).
-  const [params, setParams] = useSearchParams();
+  const exportCsv = () => downloadText(csvFileName('parties'), playsCsv(filtered, games, players), 'text/csv;charset=utf-8');
+
   const view = params.get('vue') === 'calendrier' ? 'calendar' : 'list';
   const today = todayISO();
   const [month, setMonth] = useState(today.slice(0, 7));
@@ -73,7 +152,17 @@ export function PlaysPage() {
       <Segmented
         label="Affichage"
         value={view}
-        onChange={(v) => setParams(v === 'calendar' ? { vue: 'calendrier' } : {}, { replace: true })}
+        onChange={(v) =>
+          setParams(
+            (prev) => {
+              const next = new URLSearchParams(prev);
+              if (v === 'calendar') next.set('vue', 'calendrier');
+              else next.delete('vue');
+              return next;
+            },
+            { replace: true },
+          )
+        }
         options={[
           { value: 'list', label: 'Liste' },
           { value: 'calendar', label: 'Calendrier' },
@@ -144,7 +233,7 @@ export function PlaysPage() {
     <>
       <PageHeader
         title="Parties"
-        subtitle={query ? `${plural(shown, 'partie')} sur ${plays.length}` : plural(plays.length, 'partie')}
+        subtitle={filtering ? `${plural(filtered.length, 'partie')} sur ${plays.length}` : plural(plays.length, 'partie')}
         actions={
           canEdit && (
             <Link
@@ -159,12 +248,22 @@ export function PlaysPage() {
       {viewToggle}
       <input
         type="search"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
+        value={filters.q}
+        onChange={(e) => update({ q: e.target.value })}
         placeholder="Rechercher un jeu, un joueur, un lieu…"
         aria-label="Rechercher une partie"
-        className="mb-4 block w-full rounded-lg border border-stone-300 bg-card px-3 py-2 text-base shadow-xs outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 sm:text-sm"
+        className="mb-3 block w-full rounded-lg border border-stone-300 bg-card px-3 py-2 text-base shadow-xs outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 sm:text-sm"
       />
+      {plays.length > 0 && (
+        <FilterPanel
+          filters={filters}
+          update={update}
+          clear={() => setParams((prev) => playFiltersToParams(emptyPlayFilters, prev), { replace: true })}
+          options={options}
+          onExport={exportCsv}
+          exportCount={filtered.length}
+        />
+      )}
 
       {plays.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-stone-300 bg-card p-8 text-center text-sm text-stone-600">
