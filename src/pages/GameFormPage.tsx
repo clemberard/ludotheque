@@ -22,6 +22,7 @@ import { compressImage, imageExtension } from '../lib/image';
 import { compareText } from '../lib/text';
 import { useCanEdit } from '../hooks/useCanEdit';
 import { formatPrice, statusLabel } from '../lib/format';
+import { platformSuggestions } from '../collection/medium';
 
 export function GameFormPage() {
   const { id } = useParams();
@@ -67,6 +68,10 @@ export function GameFormPage() {
     [games, id],
   );
   const duplicate = findDuplicate(games, values.name, existing?.id);
+  const platforms = useMemo(() => platformSuggestions(games), [games]);
+  // Une extension suit le support de son jeu de base.
+  const isVideoForm =
+    values.kind === 'expansion' ? games.find((g) => g.id === values.baseGameId)?.medium === 'video' : values.medium === 'video';
 
   if (id && !existing) {
     return status === 'loading' ? <p className="text-sm text-stone-500">Chargement…</p> : <Navigate to="/" replace />;
@@ -201,7 +206,7 @@ export function GameFormPage() {
                 onChange={(k) => set('kind', k)}
                 options={[
                   { value: 'base', label: 'Jeu de base' },
-                  { value: 'expansion', label: 'Extension de…' },
+                  { value: 'expansion', label: isVideoForm ? 'DLC / extension de…' : 'Extension de…' },
                 ]}
               />
               {errors.kind && <p className="mt-1 text-xs text-red-700">{errors.kind}</p>}
@@ -215,6 +220,41 @@ export function GameFormPage() {
                   </option>
                 ))}
               </SelectField>
+            )}
+
+            {values.kind === 'base' && (
+              <Segmented
+                label="Support"
+                value={values.medium}
+                onChange={(m) => set('medium', m)}
+                options={[
+                  { value: 'board', label: 'Jeu de société' },
+                  { value: 'video', label: 'Jeu vidéo' },
+                ]}
+              />
+            )}
+            {isVideoForm && (
+              <div className="grid gap-4 sm:grid-cols-2">
+                {values.kind === 'base' && (
+                  <div>
+                    <Field label="Plateforme" list="platforms" placeholder="Switch, PS5, PC…" {...input('platform')} />
+                    <datalist id="platforms">
+                      {platforms.map((p) => (
+                        <option key={p} value={p} />
+                      ))}
+                    </datalist>
+                  </div>
+                )}
+                <Segmented
+                  label="Format"
+                  value={values.format || 'physical'}
+                  onChange={(f) => set('format', f)}
+                  options={[
+                    { value: 'physical', label: 'Physique' },
+                    { value: 'digital', label: 'Dématérialisé' },
+                  ]}
+                />
+              </div>
             )}
 
             <SelectField label="Statut" value={values.status} onChange={(e) => set('status', e.target.value as Game['status'])}>
@@ -232,9 +272,14 @@ export function GameFormPage() {
             <Field label="Éditeur" list="publishers" className="col-span-2" {...input('publisher')} />
             <Field label="Année" inputMode="numeric" {...input('year')} />
             <Field label="Âge min." inputMode="numeric" {...input('minAge')} />
-            <Field label="Joueurs min." inputMode="numeric" {...input('minPlayers')} />
-            <Field label="Joueurs max." inputMode="numeric" {...input('maxPlayers')} />
-            <Field label="Durée (min)" inputMode="numeric" className="col-span-2" {...input('playTimeMin')} />
+            <Field label={isVideoForm ? 'Joueurs min. (local)' : 'Joueurs min.'} inputMode="numeric" {...input('minPlayers')} />
+            <Field label={isVideoForm ? 'Joueurs max. (local)' : 'Joueurs max.'} inputMode="numeric" {...input('maxPlayers')} />
+            <Field
+              label={isVideoForm ? 'Durée d’une session (min)' : 'Durée (min)'}
+              inputMode="numeric"
+              className="col-span-2"
+              {...input('playTimeMin')}
+            />
             <SelectField
               label="Score"
               className="col-span-2 sm:col-span-4"
@@ -258,7 +303,7 @@ export function GameFormPage() {
           </div>
         </Section>
 
-        <CollapsibleSection title="Image de la boîte" summary={hasImage ? 'renseignée' : undefined} defaultOpen={!isNew && hasImage} forceOpen={!!errors.imageUrl}>
+        <CollapsibleSection title={isVideoForm ? 'Image du jeu' : 'Image de la boîte'} summary={hasImage ? 'renseignée' : undefined} defaultOpen={!isNew && hasImage} forceOpen={!!errors.imageUrl}>
           <div className="flex items-start gap-4">
             {photo ? (
               <img src={photo.preview} alt="" className="size-24 shrink-0 rounded-xl object-cover" />

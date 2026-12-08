@@ -14,8 +14,12 @@ import {
   totalPlayTime,
   weekStart,
 } from './history';
+import { filterByMedium } from '../collection/medium';
 
-const { games, plays, players } = demoDataset();
+// Les jeux de société de la démo (les jeux vidéo ont leurs propres tests).
+const demo = demoDataset();
+const { games, plays } = filterByMedium(demo.games, demo.plays, 'board');
+const { players } = demo;
 const game = (id: string) => games.find((g) => g.id === id)!;
 const T = '2026-01-01T00:00:00.000Z';
 const playOn = (date: string, extra: Partial<Play> = {}): Play => ({

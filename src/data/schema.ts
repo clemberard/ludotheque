@@ -21,6 +21,15 @@ export const gameSchema = z
     name: z.string().trim().min(1),
     kind: z.enum(['base', 'expansion']),
     baseGameId: id.optional(),
+    /**
+     * Support : 'video' pour un jeu vidéo. Absent = jeu de société (les données
+     * d'avant restent valides). Une extension (DLC) suit le support de son jeu de base.
+     */
+    medium: z.enum(['board', 'video']).optional(),
+    /** Jeu vidéo : console ou plateforme (Switch, PS5, PC…). */
+    platform: z.string().trim().min(1).optional(),
+    /** Jeu vidéo : boîte (physique) ou téléchargé (dématérialisé, donc pas prêtable). */
+    format: z.enum(['physical', 'digital']).optional(),
     publisher: z.string().optional(),
     year: z.number().int().min(1800).max(2100).optional(),
     minPlayers: positiveInt.optional(),
@@ -55,6 +64,9 @@ export const gameSchema = z
   .superRefine((g, ctx) => {
     if (g.kind === 'expansion' && !g.baseGameId) {
       ctx.addIssue({ code: 'custom', path: ['baseGameId'], message: 'Une extension doit avoir un jeu de base (baseGameId).' });
+    }
+    if (g.medium !== 'video' && (g.platform || g.format)) {
+      ctx.addIssue({ code: 'custom', path: ['platform'], message: 'platform et format ne concernent que les jeux vidéo (medium: video).' });
     }
     if (g.minPlayers && g.maxPlayers && g.minPlayers > g.maxPlayers) {
       ctx.addIssue({ code: 'custom', path: ['maxPlayers'], message: 'maxPlayers doit être ≥ minPlayers.' });
@@ -112,6 +124,7 @@ export const metaSchema = z.strictObject({
 
 export type ID = string;
 export type Game = z.infer<typeof gameSchema>;
+export type GameMedium = NonNullable<Game['medium']>;
 export type Player = z.infer<typeof playerSchema>;
 export type Participant = z.infer<typeof participantSchema>;
 export type Play = z.infer<typeof playSchema>;

@@ -1,5 +1,6 @@
 import type { Game, ID, Play } from '../data/schema';
 import { compareText, normalize } from '../lib/text';
+import { mediumFromParam, mediumToParam, type MediumFilter } from './medium';
 
 /** Résumé des parties d'un jeu (de base ou extension). */
 export interface GamePlaySummary {
@@ -35,6 +36,10 @@ export type SortKey = 'name' | 'lastPlayed' | 'playCount' | 'purchaseDate' | 'ad
 export interface LibraryFilters {
   q: string;
   status: StatusFilter;
+  /** Jeux de société, jeux vidéo ou tout. */
+  medium: MediumFilter;
+  /** Jeux vidéo d'une plateforme. */
+  platform?: string;
   /** « Jouable à N joueurs ». */
   players?: number;
   /** Durée max en minutes. */
@@ -47,6 +52,7 @@ export interface LibraryFilters {
 export const defaultFilters: LibraryFilters = {
   q: '',
   status: 'owned',
+  medium: 'all',
   neverPlayed: false,
   lent: false,
   sort: 'name',
@@ -67,6 +73,8 @@ export function filtersFromParams(params: URLSearchParams): LibraryFilters {
   return {
     q: params.get('q') ?? '',
     status: status && STATUSES.includes(status) ? status : defaultFilters.status,
+    medium: mediumFromParam(params.get('type')),
+    platform: params.get('plateforme') || undefined,
     players: positive(params.get('joueurs')),
     maxDuration: positive(params.get('duree')),
     neverPlayed: params.get('jamais') === '1',
@@ -79,6 +87,9 @@ export function filtersToParams(f: LibraryFilters): URLSearchParams {
   const p = new URLSearchParams();
   if (f.q) p.set('q', f.q);
   if (f.status !== defaultFilters.status) p.set('statut', f.status);
+  const medium = mediumToParam(f.medium);
+  if (medium) p.set('type', medium);
+  if (f.platform && f.medium === 'video') p.set('plateforme', f.platform);
   if (f.players) p.set('joueurs', String(f.players));
   if (f.maxDuration) p.set('duree', String(f.maxDuration));
   if (f.neverPlayed) p.set('jamais', '1');
@@ -93,7 +104,7 @@ export function activeFilterCount(f: LibraryFilters): number {
 
 function matchesQuery(g: Game, q: string): boolean {
   if (!q) return true;
-  const haystack = normalize([g.name, g.publisher ?? '', ...(g.tags ?? [])].join(' '));
+  const haystack = normalize([g.name, g.publisher ?? '', g.platform ?? '', ...(g.tags ?? [])].join(' '));
   return normalize(q)
     .split(/\s+/)
     .every((word) => haystack.includes(word));
@@ -115,6 +126,8 @@ export function filterGames(games: Game[], summaries: Map<ID, GamePlaySummary>, 
   const result = games.filter((g) => {
     if (g.kind !== 'base') return false;
     if (f.status !== 'all' && g.status !== f.status) return false;
+    if (f.medium !== 'all' && (g.medium ?? 'board') !== f.medium) return false;
+    if (f.medium === 'video' && f.platform && normalize(g.platform ?? '') !== normalize(f.platform)) return false;
     if (f.q && !matchesQuery(g, f.q) && !(expansionsByBase.get(g.id) ?? []).some((e) => matchesQuery(e, f.q))) return false;
     if (f.players) {
       // Un jeu sans nombre de joueurs renseigné n'est pas retenu : on ne peut pas savoir.

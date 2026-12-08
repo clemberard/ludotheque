@@ -41,7 +41,7 @@ const scoringText: Record<NonNullable<Game['scoring']>, string> = { high: 'plus 
 export function gamesCsv(games: Game[]): string {
   const byId = new Map(games.map((g) => [g.id, g]));
   const header = [
-    'Nom', 'Type', 'Jeu de base', 'Statut', 'Éditeur', 'Année', 'Joueurs min', 'Joueurs max', 'Durée (min)', 'Âge min',
+    'Nom', 'Type', 'Jeu de base', 'Statut', 'Support', 'Plateforme', 'Format', 'Éditeur', 'Année', 'Joueurs min', 'Joueurs max', 'Durée (min)', 'Âge min',
     'Score', 'Tags', 'Date d’achat', 'Prix', 'Lieu d’achat', 'Prêté à', 'Prêté depuis', 'Notes', 'Ajouté le', 'Id',
   ];
   const rows = games.map((g) => {
@@ -51,6 +51,9 @@ export function gamesCsv(games: Game[]): string {
       g.kind === 'expansion' ? 'extension' : 'jeu',
       g.baseGameId ? (byId.get(g.baseGameId)?.name ?? g.baseGameId) : undefined,
       statusText[g.status],
+      (g.medium ?? (g.baseGameId ? byId.get(g.baseGameId)?.medium : undefined)) === 'video' ? 'jeu vidéo' : 'jeu de société',
+      g.platform ?? (g.baseGameId ? byId.get(g.baseGameId)?.platform : undefined),
+      g.format === 'digital' ? 'dématérialisé' : g.format === 'physical' ? 'physique' : undefined,
       g.publisher,
       g.year,
       g.minPlayers,

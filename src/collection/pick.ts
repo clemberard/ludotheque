@@ -2,10 +2,13 @@ import type { Game, ID } from '../data/schema';
 import { isLent, type GamePlaySummary } from './library';
 import { parseISODate } from '../lib/dates';
 import { normalize } from '../lib/text';
+import { isLendable, mediumFromParam, mediumToParam, type MediumFilter } from './medium';
 
 /** « On joue à quoi ? » : critères du tirage. */
 export interface PickCriteria {
   players?: number;
+  /** Jeux de société, jeux vidéo ou les deux. */
+  medium: MediumFilter;
   /** Temps disponible, en minutes. */
   maxDuration?: number;
   /** Au moins un de ces tags (vide = pas de filtre). */
@@ -15,7 +18,7 @@ export interface PickCriteria {
   pure: boolean;
 }
 
-export const defaultCriteria: PickCriteria = { tags: [], includeLent: false, pure: false };
+export const defaultCriteria: PickCriteria = { medium: 'all', tags: [], includeLent: false, pure: false };
 
 export interface Candidate {
   game: Game;
@@ -39,7 +42,8 @@ export function eligibleGames(games: Game[], c: PickCriteria): Candidate[] {
   const result: Candidate[] = [];
   for (const g of games) {
     if (g.kind !== 'base' || g.status !== 'owned') continue;
-    if (!c.includeLent && isLent(g)) continue;
+    if (c.medium !== 'all' && (g.medium ?? 'board') !== c.medium) continue;
+    if (!c.includeLent && isLent(g) && isLendable(g)) continue;
     if (wanted.length && !(g.tags ?? []).some((t) => wanted.includes(normalize(t)))) continue;
 
     const missing: Candidate['missing'] = [];
@@ -118,6 +122,7 @@ const positive = (v: string | null) => {
 export function criteriaFromParams(p: URLSearchParams): PickCriteria {
   return {
     players: positive(p.get('joueurs')),
+    medium: mediumFromParam(p.get('type')),
     maxDuration: positive(p.get('duree')),
     tags: (p.get('tags') ?? '').split(',').map((t) => t.trim()).filter(Boolean),
     includeLent: p.get('pretes') === '1',
@@ -128,6 +133,8 @@ export function criteriaFromParams(p: URLSearchParams): PickCriteria {
 export function criteriaToParams(c: PickCriteria): URLSearchParams {
   const p = new URLSearchParams();
   if (c.players) p.set('joueurs', String(c.players));
+  const medium = mediumToParam(c.medium);
+  if (medium) p.set('type', medium);
   if (c.maxDuration) p.set('duree', String(c.maxDuration));
   if (c.tags.length) p.set('tags', c.tags.join(','));
   if (c.includeLent) p.set('pretes', '1');
