@@ -213,7 +213,7 @@ export function PlayFormPage() {
                       type="button"
                       aria-pressed={on}
                       onClick={() => update({ expansionIds: on ? values.expansionIds.filter((x) => x !== ext.id) : [...values.expansionIds, ext.id] })}
-                      className={`rounded-full border px-3 py-1.5 text-sm font-medium ${on ? 'border-violet-600 bg-violet-600 text-white' : 'border-stone-300 bg-card'}`}
+                      className={`press min-h-9 rounded-full px-3.5 py-1.5 text-sm font-medium ${on ? 'bg-violet-600 text-white shadow-sm' : 'bg-card ring-1 ring-stone-900/10 dark:ring-white/10'}`}
                     >
                       {ext.name}
                     </button>
@@ -252,8 +252,8 @@ export function PlayFormPage() {
                   type="button"
                   aria-pressed={on}
                   onClick={() => togglePlayer(pl.id)}
-                  className={`flex items-center gap-2 rounded-full border py-1 pr-3 pl-1 text-sm font-medium transition ${
-                    on ? 'border-indigo-600 bg-indigo-50 text-indigo-900' : 'border-stone-300 bg-card text-stone-700'
+                  className={`press flex min-h-10 items-center gap-2 rounded-full py-1 pr-3.5 pl-1 text-sm font-semibold ring-1 ${
+                    on ? 'bg-indigo-50 text-indigo-900 ring-2 ring-indigo-500' : 'bg-card text-stone-700 ring-stone-900/10 dark:ring-white/10'
                   }`}
                 >
                   <PlayerAvatar player={pl} />
@@ -274,7 +274,7 @@ export function PlayFormPage() {
               }}
               placeholder="Nouveau joueur…"
               aria-label="Nom du nouveau joueur"
-              className="min-w-0 flex-1 rounded-lg border border-stone-300 bg-card px-3 py-2 text-base shadow-xs outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 sm:text-sm"
+              className="min-w-0 flex-1 input md:text-sm"
             />
             <Button onClick={addPlayer} disabled={!newName.trim()}>Ajouter</Button>
           </div>
@@ -285,7 +285,7 @@ export function PlayFormPage() {
 
           {/* Une ligne par participant */}
           {values.participants.length > 0 && (
-            <ul className="mt-4 divide-y divide-stone-100 rounded-xl border border-stone-200">
+            <ul className="mt-4 divide-y divide-stone-100 rounded-2xl ring-1 ring-stone-900/8 dark:ring-white/10">
               {values.participants.map((p) => {
                 const pl = playersById.get(p.playerId);
                 return (
@@ -299,7 +299,7 @@ export function PlayFormPage() {
                         list="teams"
                         placeholder="Équipe"
                         aria-label={`Équipe de ${pl?.name}`}
-                        className="w-28 rounded-lg border border-stone-300 px-2 py-1.5 text-base sm:text-sm"
+                        className="w-28 input px-2.5 py-2 md:text-sm"
                       />
                     )}
                     {showScores && (
@@ -309,7 +309,7 @@ export function PlayFormPage() {
                         inputMode="decimal"
                         placeholder="Score"
                         aria-label={`Score de ${pl?.name}`}
-                        className="w-20 rounded-lg border border-stone-300 px-2 py-1.5 text-right text-base tabular-nums sm:text-sm"
+                        className="w-20 input px-2.5 py-2 md:text-sm text-right text-base tabular-nums sm:text-sm"
                       />
                     )}
                     {values.mode === 'competitive' && (
@@ -396,7 +396,7 @@ export function PlayFormPage() {
 
         {saveError && <div className="mb-4"><Alert tone="error">{saveError}</Alert></div>}
 
-        <div className="sticky bottom-[calc(var(--mobile-nav-h)+0.75rem)] z-10 flex justify-end gap-2 rounded-2xl border border-stone-200 bg-card/95 p-3 shadow-lg backdrop-blur md:bottom-4">
+        <div className="sticky bottom-[calc(var(--mobile-nav-h)+0.75rem)] z-10 flex justify-end gap-2 rounded-3xl bg-card/90 p-3 shadow-lift ring-1 ring-stone-900/5 backdrop-blur-xl md:bottom-4">
           <Link
             to={existing ? `/parties/${existing.id}` : '/parties'}
             className="inline-flex items-center rounded-lg px-3.5 py-2 text-sm font-medium text-stone-600 hover:bg-stone-100"

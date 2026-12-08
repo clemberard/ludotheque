@@ -24,7 +24,7 @@ function Photo({ path }: { path: string }) {
   );
 }
 
-const linkButton = 'inline-flex items-center justify-center rounded-lg px-3.5 py-2 text-sm font-medium transition';
+const linkButton = 'press inline-flex min-h-11 items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold md:min-h-10';
 
 export function PlayPage() {
   const { id } = useParams();
@@ -66,18 +66,18 @@ export function PlayPage() {
 
   return (
     <>
-      <Link to="/parties" className="mb-3 inline-block text-sm text-stone-500 hover:text-stone-800">
+      <Link to="/parties" className="press mb-4 inline-flex max-w-full items-center gap-1 truncate rounded-full bg-card px-3.5 py-1.5 text-sm font-semibold text-stone-600 shadow-card ring-1 ring-stone-900/5 dark:ring-white/10">
         ← Parties
       </Link>
       <header className="mb-5 flex items-center gap-4">
         <GameThumb game={game ?? { name: '?' }} className="size-20 shrink-0 rounded-2xl text-xl" />
         <div className="min-w-0 flex-1">
           {game ? (
-            <Link to={`/jeux/${game.id}`} className="text-2xl font-semibold tracking-tight hover:text-indigo-700">
+            <Link to={`/jeux/${game.id}`} className="font-display text-[2rem] leading-[1.1] font-bold hover:text-indigo-700">
               {game.name}
             </Link>
           ) : (
-            <p className="text-2xl font-semibold">Jeu supprimé</p>
+            <p className="font-display text-[2rem] leading-[1.1] font-bold">Jeu supprimé</p>
           )}
           {expansions.length > 0 && <p className="text-sm text-violet-700">+ {expansions.map((e) => e.name).join(', ')}</p>}
           <p className="mt-1 text-sm text-stone-500">
@@ -129,11 +129,11 @@ export function PlayPage() {
       {canEdit && (
         <div className="flex flex-wrap items-center gap-2">
           {game && (
-            <Link to={`/parties/nouvelle?depuis=${play.id}`} className={`${linkButton} gap-1.5 bg-indigo-600 text-white hover:bg-indigo-700 dark:hover:bg-indigo-500`}>
+            <Link to={`/parties/nouvelle?depuis=${play.id}`} className={`${linkButton} gap-1.5 btn-brand`}>
               <ReplayIcon className="size-4" /> Rejouer
             </Link>
           )}
-          <Link to={`/parties/${play.id}/modifier`} className={`${linkButton} border border-stone-300 bg-card hover:bg-stone-50`}>
+          <Link to={`/parties/${play.id}/modifier`} className={`${linkButton} bg-card shadow-card ring-1 ring-stone-900/8 hover:bg-stone-50 dark:ring-white/10`}>
             Modifier
           </Link>
           {confirming ? (

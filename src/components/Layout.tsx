@@ -40,14 +40,14 @@ export function Layout() {
   return (
     <div className="min-h-dvh overflow-x-clip md:flex">
       {/* Barre latérale (desktop) */}
-      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-stone-200 bg-card px-3 py-5 md:flex">
-        <div className="mb-6 flex items-center gap-2 px-3">
-          <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="size-8" />
-          <span className="text-lg font-semibold tracking-tight">Ma Ludothèque</span>
+      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col px-4 py-6 md:flex">
+        <div className="mb-7 flex items-center gap-2.5 px-2">
+          <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="size-9 drop-shadow-sm" />
+          <span className="font-display text-xl font-bold tracking-tight">Ma Ludothèque</span>
         </div>
         <NavLink
           to="/parties/nouvelle"
-          className="mb-4 flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 font-medium text-white shadow-sm transition hover:bg-indigo-700 dark:hover:bg-indigo-500"
+          className="btn-brand press mb-5 flex items-center justify-center gap-2 rounded-2xl px-4 py-3 font-semibold"
         >
           <PlusIcon className="size-5" />
           Nouvelle partie
@@ -59,8 +59,10 @@ export function Layout() {
               to={to}
               end={end}
               className={({ isActive }) =>
-                `flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition ${
-                  active(isActive, also) ? 'bg-indigo-50 text-indigo-700' : 'text-stone-600 hover:bg-stone-100'
+                `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${
+                  active(isActive, also)
+                    ? 'bg-card text-indigo-700 shadow-card'
+                    : 'text-stone-500 hover:bg-stone-900/5 hover:text-stone-900 dark:hover:bg-white/5'
                 }`
               }
             >
@@ -71,7 +73,7 @@ export function Layout() {
         </nav>
         <div className="mt-auto px-1">
           {kind === 'demo' ? (
-            <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
+            <p className="rounded-2xl bg-amber-50 px-3 py-2.5 text-xs font-medium text-amber-800 ring-1 ring-amber-200">
               Mode démo : les données restent dans ce navigateur.
             </p>
           ) : (
@@ -97,9 +99,9 @@ export function Layout() {
 
       <UndoToast />
 
-      {/* Barre d'onglets (mobile) */}
-      <nav className="fixed inset-x-0 bottom-0 z-10 border-t border-stone-200 bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
-        <ul className="grid grid-cols-5">
+      {/* Barre d'onglets flottante (mobile) */}
+      <nav className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+0.5rem)] z-10 md:hidden">
+        <ul className="grid grid-cols-5 items-end rounded-[1.75rem] bg-card/85 px-1 py-1.5 shadow-lift ring-1 ring-stone-900/5 backdrop-blur-xl backdrop-saturate-150 dark:ring-white/10">
           {mobileNav.map(({ to, label, icon: Icon, end, also }) => {
             const primary = to === '/parties/nouvelle';
             return (
@@ -109,19 +111,29 @@ export function Layout() {
                   end={end}
                   aria-label={primary ? 'Nouvelle partie' : undefined}
                   className={({ isActive }) =>
-                    `flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium ${
-                      active(isActive, also) ? 'text-indigo-700' : 'text-stone-500'
+                    `press group flex flex-col items-center gap-0.5 py-1 text-[11px] font-semibold ${
+                      active(isActive, also) && !primary ? 'text-indigo-700' : 'text-stone-500'
                     }`
                   }
                 >
-                  {primary ? (
-                    <span className="-mt-5 flex size-12 items-center justify-center rounded-full bg-indigo-600 text-white shadow-lg ring-4 ring-card">
-                      <Icon className="size-6" />
-                    </span>
-                  ) : (
-                    <Icon className="size-6" />
-                  )}
-                  <span>{label}</span>
+                  {({ isActive }) =>
+                    primary ? (
+                      <span className="btn-brand -mt-7 flex size-14 items-center justify-center rounded-2xl ring-4 ring-page">
+                        <Icon className="size-7" strokeWidth={2.2} />
+                      </span>
+                    ) : (
+                      <>
+                        <span
+                          className={`flex h-8 w-14 items-center justify-center rounded-full transition-colors ${
+                            active(isActive, also) ? 'bg-indigo-100/80' : ''
+                          }`}
+                        >
+                          <Icon className="size-6" strokeWidth={active(isActive, also) ? 2.2 : 1.8} />
+                        </span>
+                        <span>{label}</span>
+                      </>
+                    )
+                  }
                 </NavLink>
               </li>
             );

@@ -17,7 +17,7 @@ function ChartTooltip({ active, payload }: { active?: boolean; payload?: readonl
   const d = active ? (payload?.[0]?.payload as Datum | undefined) : undefined;
   if (!d) return null;
   return (
-    <div className="rounded-lg border border-stone-200 bg-card px-3 py-2 text-xs shadow-lg">
+    <div className="rounded-xl bg-card px-3 py-2 text-xs shadow-lift ring-1 ring-stone-900/5">
       <p className="font-semibold capitalize">{long.format(monthDate(d.month))}</p>
       <p className="mt-0.5 text-stone-700">{plural(d.count, 'partie')}</p>
       {d.minutes > 0 && <p className="text-stone-500">{formatDuration(d.minutes)} de jeu</p>}

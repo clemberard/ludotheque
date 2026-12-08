@@ -27,7 +27,7 @@ function Info({ label, children }: { label: string; children: ReactNode }) {
 }
 
 const linkButton =
-  'inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium transition';
+  'press inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold md:min-h-10';
 
 // ------------------------------------------------------------------ Prêt
 
@@ -177,20 +177,20 @@ export function GamePage() {
 
   return (
     <>
-      <Link to={base ? `/jeux/${base.id}` : '/'} className="mb-3 inline-block text-sm text-stone-500 hover:text-stone-800">
+      <Link to={base ? `/jeux/${base.id}` : '/'} className="press mb-4 inline-flex max-w-full items-center gap-1 truncate rounded-full bg-card px-3.5 py-1.5 text-sm font-semibold text-stone-600 shadow-card ring-1 ring-stone-900/5 dark:ring-white/10">
         ← {base ? base.name : 'Ludothèque'}
       </Link>
 
       {/* En-tête */}
       <header className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-start">
-        <GameThumb game={game} className="aspect-[4/3] w-full shrink-0 rounded-2xl text-5xl sm:w-56" />
+        <GameThumb game={game} className="aspect-[4/3] w-full shrink-0 rounded-3xl font-display text-6xl shadow-lift sm:w-60" />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             {game.kind === 'expansion' && <span className="rounded-full bg-violet-100 px-2 py-0.5 text-xs font-medium text-violet-800">Extension</span>}
             {game.status !== 'owned' && <span className="rounded-full bg-stone-200 px-2 py-0.5 text-xs font-medium text-stone-700">{statusLabel[game.status]}</span>}
             {isLent(game) && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900">Prêté</span>}
           </div>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight md:text-3xl">{game.name}</h1>
+          <h1 className="mt-1.5 text-[2rem] leading-[1.1] font-bold md:text-4xl">{game.name}</h1>
           <p className="mt-1 text-sm text-stone-500">
             {[game.publisher, game.year].filter(Boolean).join(' · ') || (base ? `Extension de ${base.name}` : '')}
           </p>
@@ -199,12 +199,12 @@ export function GamePage() {
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             {canEdit && game.status === 'owned' && (
-              <Link to={`/parties/nouvelle?jeu=${playGameId}`} className={`${linkButton} bg-indigo-600 text-white hover:bg-indigo-700 dark:hover:bg-indigo-500`}>
+              <Link to={`/parties/nouvelle?jeu=${playGameId}`} className={`${linkButton} btn-brand`}>
                 <PlusIcon className="size-4" /> Nouvelle partie
               </Link>
             )}
             {canEdit && (
-              <Link to={`/jeux/${game.id}/modifier`} className={`${linkButton} border border-stone-300 bg-card hover:bg-stone-50`}>
+              <Link to={`/jeux/${game.id}/modifier`} className={`${linkButton} bg-card shadow-card ring-1 ring-stone-900/8 hover:bg-stone-50 dark:ring-white/10`}>
                 Modifier
               </Link>
             )}

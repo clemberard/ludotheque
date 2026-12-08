@@ -51,7 +51,7 @@ export function UpdateBanner() {
   return (
     <div role="status" className="flex items-center justify-between gap-4 border-b border-indigo-200 bg-indigo-50 px-4 py-2.5 text-sm text-indigo-900 md:px-8">
       <p>Une nouvelle version de l’appli est disponible.</p>
-      <button onClick={applyUpdate} className="shrink-0 rounded-lg bg-indigo-600 px-3 py-1.5 font-medium text-white hover:bg-indigo-700 dark:hover:bg-indigo-500">
+      <button onClick={applyUpdate} className="shrink-0 rounded-lg btn-brand press px-3 py-1.5 font-semibold">
         Mettre à jour
       </button>
     </div>

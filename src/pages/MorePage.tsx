@@ -3,9 +3,9 @@ import { ChevronRightIcon, SettingsIcon, ShuffleIcon, UsersIcon } from '../compo
 import { PageHeader } from '../components/PageHeader';
 
 const links = [
-  { to: '/hasard', label: 'On joue à quoi ?', icon: ShuffleIcon },
-  { to: '/joueurs', label: 'Joueurs', icon: UsersIcon },
-  { to: '/parametres', label: 'Paramètres', icon: SettingsIcon },
+  { to: '/hasard', label: 'On joue à quoi ?', hint: 'Tirer un jeu au sort', icon: ShuffleIcon, tone: 'from-violet-500 to-indigo-500' },
+  { to: '/joueurs', label: 'Joueurs', hint: 'Fiches et palmarès', icon: UsersIcon, tone: 'from-emerald-400 to-teal-500' },
+  { to: '/parametres', label: 'Paramètres', hint: 'Connexion, thème, sauvegarde', icon: SettingsIcon, tone: 'from-stone-400 to-stone-500' },
 ];
 
 /** Menu « Plus » de la barre d'onglets mobile. */
@@ -13,13 +13,18 @@ export function MorePage() {
   return (
     <>
       <PageHeader title="Plus" />
-      <ul className="divide-y divide-stone-200 overflow-hidden rounded-2xl border border-stone-200 bg-card">
-        {links.map(({ to, label, icon: Icon }) => (
+      <ul className="card divide-y divide-stone-100 overflow-hidden">
+        {links.map(({ to, label, hint, icon: Icon, tone }) => (
           <li key={to}>
-            <Link to={to} className="flex items-center gap-3 px-4 py-3.5 active:bg-stone-50">
-              <Icon className="size-5 text-stone-500" />
-              <span className="flex-1 font-medium">{label}</span>
-              <ChevronRightIcon className="size-5 text-stone-400" />
+            <Link to={to} className="flex items-center gap-3.5 px-4 py-3.5 transition active:bg-stone-50">
+              <span className={`flex size-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br text-white shadow-sm ${tone}`}>
+                <Icon className="size-5" strokeWidth={2} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold">{label}</span>
+                <span className="block truncate text-xs text-stone-500">{hint}</span>
+              </span>
+              <ChevronRightIcon className="size-5 text-stone-300" />
             </Link>
           </li>
         ))}

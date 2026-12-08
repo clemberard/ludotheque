@@ -1,16 +1,164 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/bricolage-grotesque';
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  /* Surfaces : fond de page et cartes */
-  --color-page: var(--color-stone-50);
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* Titres : une grotesque expressive, plus « boîte de jeu » */
+  --font-display: 'Bricolage Grotesque Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+
+  /* Surfaces : fond de page (papier chaud) et cartes */
+  --color-page: oklch(97.2% 0.009 78);
   --color-card: #fff;
+
+  --shadow-card: 0 1px 2px rgb(41 37 36 / 0.04), 0 4px 16px -4px rgb(41 37 36 / 0.08);
+  --shadow-lift: 0 2px 4px rgb(41 37 36 / 0.05), 0 12px 32px -8px rgb(41 37 36 / 0.18);
+  --shadow-glow: 0 6px 20px -4px rgb(99 102 241 / 0.55);
+
+  --animate-pop: pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+  --animate-rise: rise 0.35s ease-out both;
+
+  @keyframes pop {
+    0% { opacity: 0; transform: scale(0.92) translateY(8px); }
+    100% { opacity: 1; transform: none; }
+  }
+  @keyframes rise {
+    0% { opacity: 0; transform: translateY(6px); }
+    100% { opacity: 1; transform: none; }
+  }
+}
+
+:root {
+  --card-ring: rgb(41 37 36 / 0.06);
+  --brand-gradient: linear-gradient(135deg, var(--color-indigo-500), var(--color-violet-600));
 }
 
 html {
   -webkit-tap-highlight-color: transparent;
+  text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100dvh;
+  overscroll-behavior-y: none;
+}
+
+/* Halo coloré en haut de page : donne de la profondeur sans charger l'écran. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 22rem;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 80% at 10% 0%, rgb(129 140 248 / 0.22), transparent 70%),
+    radial-gradient(50% 70% at 95% 5%, rgb(251 191 36 / 0.16), transparent 70%);
+}
+
+a,
+button,
+summary,
+label,
+[role='radio'] {
+  touch-action: manipulation;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  letter-spacing: -0.015em;
+}
+
+/* Carte standard : coins généreux, ombre douce au lieu d'une bordure grise. */
+@utility card {
+  border-radius: var(--radius-3xl);
+  background-color: var(--color-card);
+  box-shadow: var(--shadow-card), 0 0 0 1px var(--card-ring);
+}
+
+/* État vide : pointillés légers, centré. */
+@utility empty-state {
+  border-radius: var(--radius-3xl);
+  border: 2px dashed var(--color-stone-200);
+  background-color: color-mix(in oklab, var(--color-card) 60%, transparent);
+  padding: calc(var(--spacing) * 8);
+  text-align: center;
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  color: var(--color-stone-600);
+}
+
+/* Champ de saisie « rempli », confortable au doigt. */
+@utility input {
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--color-stone-200);
+  background-color: var(--color-card);
+  padding: calc(var(--spacing) * 2.5) calc(var(--spacing) * 3);
+  font-size: var(--text-base);
+  outline: none;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+  &::placeholder {
+    color: var(--color-stone-400);
+  }
+  &:focus {
+    border-color: var(--color-indigo-500);
+    box-shadow: 0 0 0 4px rgb(99 102 241 / 0.15);
+  }
+}
+
+/* Bouton principal : dégradé de la marque. */
+@utility btn-brand {
+  background-image: var(--brand-gradient);
+  color: white;
+  box-shadow: var(--shadow-glow);
+  &:hover {
+    filter: brightness(1.06);
+  }
+  &:disabled {
+    filter: grayscale(0.6) opacity(0.6);
+    box-shadow: none;
+  }
+}
+
+/* Retour tactile : léger enfoncement à l'appui. */
+@utility press {
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.2s ease,
+    background-color 0.15s ease,
+    filter 0.15s ease;
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+/* Défilement horizontal sans barre visible (rangées de puces). */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+  accent-color: var(--color-indigo-600);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 :root {
@@ -44,20 +192,24 @@ input[type='date']::-webkit-date-and-time-value {
  * restent. Le gris (stone) a sa propre échelle pour garder la lisibilité.
  */
 :root.dark {
-  --color-page: oklch(14.7% 0.004 49.25);
-  --color-card: oklch(21.6% 0.006 56.043);
+  --color-page: oklch(15.5% 0.012 285);
+  --color-card: oklch(21.5% 0.014 285);
+  --card-ring: rgb(255 255 255 / 0.06);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 16px -4px rgb(0 0 0 / 0.4);
+  --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.3), 0 12px 32px -8px rgb(0 0 0 / 0.6);
+  --shadow-glow: 0 6px 22px -6px rgb(129 140 248 / 0.5);
 
-  --color-stone-50: oklch(25% 0.006 56);
-  --color-stone-100: oklch(28% 0.007 50);
-  --color-stone-200: oklch(32% 0.008 50);
-  --color-stone-300: oklch(40% 0.01 60);
-  --color-stone-400: oklch(58% 0.012 58);
-  --color-stone-500: oklch(72% 0.01 56);
-  --color-stone-600: oklch(79% 0.008 56);
-  --color-stone-700: oklch(86.9% 0.005 56.366);
-  --color-stone-800: oklch(92.3% 0.003 48.717);
-  --color-stone-900: oklch(97% 0.001 106.424);
-  --color-stone-950: oklch(98.5% 0.001 106.423);
+  --color-stone-50: oklch(25% 0.012 285);
+  --color-stone-100: oklch(28% 0.013 285);
+  --color-stone-200: oklch(32% 0.014 285);
+  --color-stone-300: oklch(40% 0.015 285);
+  --color-stone-400: oklch(58% 0.014 285);
+  --color-stone-500: oklch(72% 0.012 285);
+  --color-stone-600: oklch(79% 0.01 285);
+  --color-stone-700: oklch(86.9% 0.007 285);
+  --color-stone-800: oklch(92.3% 0.005 285);
+  --color-stone-900: oklch(97% 0.002 285);
+  --color-stone-950: oklch(98.5% 0.001 285);
 
   --color-indigo-50: oklch(28% 0.09 281);
   --color-indigo-100: oklch(33% 0.13 279);
@@ -88,4 +240,10 @@ input[type='date']::-webkit-date-and-time-value {
   --color-emerald-200: oklch(43.2% 0.095 166.913);
   --color-emerald-700: oklch(84.5% 0.143 164.978);
   --color-emerald-900: oklch(95% 0.052 163.051);
+}
+
+:root.dark body::before {
+  background:
+    radial-gradient(60% 80% at 10% 0%, rgb(99 102 241 / 0.22), transparent 70%),
+    radial-gradient(50% 70% at 95% 5%, rgb(168 85 247 / 0.14), transparent 70%);
 }

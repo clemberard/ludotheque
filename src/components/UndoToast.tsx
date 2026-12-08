@@ -37,7 +37,7 @@ export function UndoToast() {
   };
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--mobile-nav-h)+0.75rem)] z-20 flex justify-center px-4 md:bottom-6 md:pl-60">
+    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--mobile-nav-h)+0.75rem)] z-20 flex justify-center px-4 md:bottom-6 md:pl-64">
       <div
         role="status"
         className="pointer-events-auto flex max-w-md items-center gap-3 rounded-xl bg-stone-900 px-4 py-2.5 text-sm text-white shadow-lg dark:bg-stone-200 dark:text-stone-900"

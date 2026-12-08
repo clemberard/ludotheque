@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useData } from '../store/useData';
 import { PageHeader } from '../components/PageHeader';
 import { GameThumb } from '../components/GameThumb';
-import { Button, Section } from '../components/ui';
+import { Button, Section, buttonClass, chipClass as chip } from '../components/ui';
 import { ShuffleIcon } from '../components/Icons';
 import { playSummaries } from '../collection/library';
 import { criteriaFromParams, criteriaToParams, eligibleGames, pickReason, weightedPick, type PickCriteria } from '../collection/pick';
@@ -14,11 +14,6 @@ import { useCanEdit } from '../hooks/useCanEdit';
 
 const durationOptions = [15, 30, 45, 60, 90, 120, 180];
 const missingLabel = { players: 'nombre de joueurs', duration: 'durée' } as const;
-
-const chip = (active: boolean) =>
-  `rounded-full border px-3 py-1.5 text-sm font-medium transition ${
-    active ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-stone-300 bg-card text-stone-700 hover:bg-stone-50'
-  }`;
 
 export function RandomPage() {
   const games = useData((s) => s.data.games);
@@ -64,7 +59,7 @@ export function RandomPage() {
                 max={20}
                 value={criteria.players ?? ''}
                 onChange={(e) => update({ players: Number(e.target.value) || undefined })}
-                className="w-16 rounded-lg border border-stone-300 bg-card px-2 py-1.5 text-base sm:text-sm"
+                className="w-16 input px-2.5 py-2 md:text-sm"
               />
               joueurs
             </label>
@@ -73,7 +68,7 @@ export function RandomPage() {
               <select
                 value={criteria.maxDuration ?? ''}
                 onChange={(e) => update({ maxDuration: Number(e.target.value) || undefined })}
-                className="rounded-lg border border-stone-300 bg-card px-2 py-1.5"
+                className="input px-2.5 py-2 md:text-sm"
               >
                 <option value="">Peu importe</option>
                 {durationOptions.map((d) => (
@@ -107,15 +102,20 @@ export function RandomPage() {
       </Section>
 
       {candidates.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-stone-300 bg-card p-8 text-center text-sm text-stone-600">
+        <div className="empty-state">
           Aucun jeu de ta collection ne correspond à ces critères.
         </div>
       ) : picked ? (
-        <div className="mb-4 overflow-hidden rounded-2xl border border-stone-200 bg-card sm:flex">
-          <GameThumb game={picked.game} className="aspect-[4/3] w-full text-4xl sm:aspect-auto sm:w-56" />
+        <div key={picked.game.id} className="card mb-4 animate-pop overflow-hidden sm:flex">
+          <div className="relative">
+            <GameThumb game={picked.game} className="aspect-[4/3] w-full font-display text-5xl sm:aspect-auto sm:h-full sm:w-60" />
+            <div className="absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-black/30 to-transparent sm:hidden" />
+          </div>
           <div className="flex-1 p-5">
-            <p className="text-xs font-semibold tracking-wide text-indigo-600 uppercase">{pickReason(summaries.get(picked.game.id), today)}</p>
-            <h2 className="mt-1 text-2xl font-semibold tracking-tight">{picked.game.name}</h2>
+            <p className="inline-flex rounded-full bg-indigo-50 px-2.5 py-1 text-[11px] font-bold tracking-wide text-indigo-700 uppercase">
+              {pickReason(summaries.get(picked.game.id), today)}
+            </p>
+            <h2 className="mt-2 text-3xl leading-tight font-bold">{picked.game.name}</h2>
             <p className="mt-1 text-sm text-stone-500">
               {formatPlayers(picked.game)}
               {picked.game.playTimeMin ? ` · ${formatDuration(picked.game.playTimeMin)}` : ''}
@@ -125,12 +125,9 @@ export function RandomPage() {
                 À vérifier : {picked.missing.map((m) => missingLabel[m]).join(' et ')} non renseigné{picked.missing.length > 1 ? 's' : ''}.
               </p>
             )}
-            <div className="mt-4 flex flex-wrap gap-2">
+            <div className="mt-5 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
               {canEdit && (
-                <Link
-                  to={`/parties/nouvelle?jeu=${picked.game.id}`}
-                  className="inline-flex items-center rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-indigo-700 dark:hover:bg-indigo-500"
-                >
+                <Link to={`/parties/nouvelle?jeu=${picked.game.id}`} className={buttonClass('primary', 'col-span-2')}>
                   Lancer la partie
                 </Link>
               )}
@@ -139,18 +136,25 @@ export function RandomPage() {
                   <ShuffleIcon className="size-4" /> Un autre
                 </Button>
               )}
-              <Link to={`/jeux/${picked.game.id}`} className="inline-flex items-center rounded-lg px-3.5 py-2 text-sm font-medium text-stone-600 hover:bg-stone-100">
+              <Link to={`/jeux/${picked.game.id}`} className={buttonClass('ghost')}>
                 Voir la fiche
               </Link>
             </div>
           </div>
         </div>
       ) : (
-        <div className="rounded-2xl border border-stone-200 bg-card p-8 text-center">
-          <p className="mb-4 text-sm text-stone-600">{plural(candidates.length, 'jeu possible', 'jeux possibles')}</p>
-          <Button variant="primary" onClick={draw} className="px-6 py-3 text-base">
-            <ShuffleIcon className="size-5" /> Tirer au sort
-          </Button>
+        <div className="card relative overflow-hidden p-8 text-center">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_80%_at_50%_0%,rgb(139_92_246/0.14),transparent_70%)]" />
+          <div className="relative">
+            <div className="mx-auto mb-4 flex size-16 rotate-6 items-center justify-center rounded-2xl btn-brand">
+              <ShuffleIcon className="size-8" strokeWidth={2} />
+            </div>
+            <p className="font-display text-xl font-bold">{plural(candidates.length, 'jeu possible', 'jeux possibles')}</p>
+            <p className="mt-1 mb-5 text-sm text-stone-500">Laisse le hasard décider.</p>
+            <Button variant="primary" onClick={draw} className="w-full px-6 py-3 text-base sm:w-auto">
+              <ShuffleIcon className="size-5" /> Tirer au sort
+            </Button>
+          </div>
         </div>
       )}
     </>

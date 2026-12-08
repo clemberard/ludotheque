@@ -113,13 +113,13 @@ export function PlayerPage() {
 
   return (
     <>
-      <Link to="/joueurs" className="mb-3 inline-block text-sm text-stone-500 hover:text-stone-800">
+      <Link to="/joueurs" className="press mb-4 inline-flex max-w-full items-center gap-1 truncate rounded-full bg-card px-3.5 py-1.5 text-sm font-semibold text-stone-600 shadow-card ring-1 ring-stone-900/5 dark:ring-white/10">
         ← Joueurs
       </Link>
       <header className="mb-5 flex items-center gap-4">
         <PlayerAvatar player={player} className="size-16 text-2xl" />
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
+          <h1 className="font-display text-[2rem] leading-[1.1] font-bold md:text-4xl">
             {player.name}
             {player.isMe && <span className="text-base font-normal text-stone-400"> (moi)</span>}
           </h1>

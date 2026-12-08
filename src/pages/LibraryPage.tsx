@@ -3,8 +3,8 @@ import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { useData } from '../store/useData';
 import { GameThumb } from '../components/GameThumb';
 import { PageHeader } from '../components/PageHeader';
-import { PlusIcon, ShuffleIcon } from '../components/Icons';
-import { Alert } from '../components/ui';
+import { FilterIcon, GridIcon, ListIcon, PlusIcon, SearchIcon, ShuffleIcon, StackIcon } from '../components/Icons';
+import { Alert, buttonClass, chipClass } from '../components/ui';
 import {
   activeFilterCount,
   defaultFilters,
@@ -50,11 +50,6 @@ function subtitle(summary: GamePlaySummary | undefined): string {
   return parts.join(' · ');
 }
 
-const chip = (active: boolean) =>
-  `rounded-full border px-3 py-1.5 text-sm font-medium transition ${
-    active ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-stone-300 bg-card text-stone-700 hover:bg-stone-50'
-  }`;
-
 export function LibraryPage() {
   const games = useData((s) => s.data.games);
   const plays = useData((s) => s.data.plays);
@@ -90,22 +85,21 @@ export function LibraryPage() {
               to="/hasard"
               title="On joue à quoi ?"
               aria-label="On joue à quoi ?"
-              className="inline-flex items-center rounded-lg border border-stone-300 bg-card p-2 text-stone-600 shadow-xs hover:bg-stone-50"
+              className={buttonClass('secondary', 'size-11 rounded-full! px-0! text-violet-600 md:size-10')}
             >
-              <ShuffleIcon className="size-5" />
+              <ShuffleIcon className="size-5" strokeWidth={2} />
             </Link>
             {canEdit && (
               <>
                 <Link
                   to="/jeux/lot"
-                  className="inline-flex items-center rounded-lg border border-stone-300 bg-card px-3 py-2 text-sm font-medium shadow-xs hover:bg-stone-50"
+                  title="Ajouter plusieurs jeux"
+                  aria-label="Ajouter plusieurs jeux"
+                  className={buttonClass('secondary', 'size-11 rounded-full! px-0! md:size-10')}
                 >
-                  Plusieurs
+                  <StackIcon className="size-5" strokeWidth={2} />
                 </Link>
-                <Link
-                  to="/jeux/nouveau"
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 dark:hover:bg-indigo-500"
-                >
+                <Link to="/jeux/nouveau" className={buttonClass('primary', 'rounded-full! pl-3.5')}>
                   <PlusIcon className="size-4" />
                   <span>Ajouter</span>
                 </Link>
@@ -122,20 +116,23 @@ export function LibraryPage() {
       )}
 
       {/* Recherche + tri + bascule filtres */}
-      <div className="mb-3 flex flex-wrap gap-2">
-        <input
-          type="search"
-          value={filters.q}
-          onChange={(e) => update({ q: e.target.value })}
-          placeholder="Rechercher un jeu, un éditeur, un tag…"
-          aria-label="Rechercher"
-          className="min-w-0 flex-1 basis-60 rounded-lg border border-stone-300 bg-card px-3 py-2 text-base shadow-xs outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 sm:text-sm"
-        />
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        <label className="relative block min-w-0 flex-1 basis-full sm:basis-60">
+          <SearchIcon className="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-stone-400" />
+          <input
+            type="search"
+            value={filters.q}
+            onChange={(e) => update({ q: e.target.value })}
+            placeholder="Rechercher un jeu, un éditeur, un tag…"
+            aria-label="Rechercher"
+            className="input w-full rounded-2xl py-3 pl-11 shadow-card md:text-sm"
+          />
+        </label>
         <select
           value={filters.sort}
           onChange={(e) => update({ sort: e.target.value as SortKey })}
           aria-label="Trier par"
-          className="rounded-lg border border-stone-300 bg-card px-2 py-2 text-sm"
+          className="input min-h-10 min-w-0 flex-1 rounded-full py-2 pr-8 pl-3.5 text-sm font-medium sm:flex-none"
         >
           {sortOptions.map((o) => (
             <option key={o.value} value={o.value}>
@@ -143,29 +140,36 @@ export function LibraryPage() {
             </option>
           ))}
         </select>
-        <button type="button" onClick={() => setShowFilters((v) => !v)} className={chip(filterCount > 0)} aria-expanded={showFilters}>
-          Filtres{filterCount > 0 && ` (${filterCount})`}
+        <button type="button" onClick={() => setShowFilters((v) => !v)} className={`${chipClass(filterCount > 0)} min-h-10 gap-1.5`} aria-expanded={showFilters}>
+          <FilterIcon className="size-4" strokeWidth={2.2} />
+          Filtres
+          {filterCount > 0 && <span className="rounded-full bg-white/25 px-1.5 text-xs">{filterCount}</span>}
         </button>
-        <div className="flex overflow-hidden rounded-lg border border-stone-300 bg-card text-sm" role="group" aria-label="Affichage">
-          {(['grid', 'list'] as const).map((v) => (
-            <button
-              key={v}
-              type="button"
-              onClick={() => changeView(v)}
-              aria-pressed={view === v}
-              className={`px-3 py-1.5 ${view === v ? 'bg-stone-100 font-medium' : 'text-stone-500'}`}
-            >
-              {v === 'grid' ? 'Grille' : 'Liste'}
-            </button>
-          ))}
+        <div className="flex rounded-full bg-stone-900/5 p-1 dark:bg-white/5" role="group" aria-label="Affichage">
+          {(['grid', 'list'] as const).map((v) => {
+            const Icon = v === 'grid' ? GridIcon : ListIcon;
+            return (
+              <button
+                key={v}
+                type="button"
+                onClick={() => changeView(v)}
+                aria-pressed={view === v}
+                aria-label={v === 'grid' ? 'Grille' : 'Liste'}
+                title={v === 'grid' ? 'Grille' : 'Liste'}
+                className={`press flex size-8 items-center justify-center rounded-full ${view === v ? 'bg-card text-indigo-700 shadow-card' : 'text-stone-500'}`}
+              >
+                <Icon className="size-[18px]" strokeWidth={2} />
+              </button>
+            );
+          })}
         </div>
       </div>
 
       {showFilters && (
-        <div className="mb-4 space-y-3 rounded-2xl border border-stone-200 bg-card p-4">
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Statut">
+        <div className="card mb-4 animate-rise space-y-4 p-4">
+          <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4" role="group" aria-label="Statut">
             {statusOptions.map((o) => (
-              <button key={o.value} type="button" className={chip(filters.status === o.value)} onClick={() => update({ status: o.value })}>
+              <button key={o.value} type="button" className={chipClass(filters.status === o.value)} onClick={() => update({ status: o.value })}>
                 {o.label}
               </button>
             ))}
@@ -180,7 +184,7 @@ export function LibraryPage() {
                 max={20}
                 value={filters.players ?? ''}
                 onChange={(e) => update({ players: Number(e.target.value) || undefined })}
-                className="w-16 rounded-lg border border-stone-300 px-2 py-1.5 text-base sm:text-sm"
+                className="w-16 input px-2.5 py-2 md:text-sm"
               />
               joueurs
             </label>
@@ -189,7 +193,7 @@ export function LibraryPage() {
               <select
                 value={filters.maxDuration ?? ''}
                 onChange={(e) => update({ maxDuration: Number(e.target.value) || undefined })}
-                className="rounded-lg border border-stone-300 bg-card px-2 py-1.5"
+                className="input px-2.5 py-2 md:text-sm"
               >
                 <option value="">—</option>
                 {durationOptions.map((d) => (
@@ -221,7 +225,7 @@ export function LibraryPage() {
       )}
 
       {visible.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-stone-300 bg-card p-8 text-center text-sm text-stone-600">
+        <div className="empty-state">
           {games.length === 0 ? (
             <>
               <p>Ta ludothèque est vide.</p>
@@ -241,37 +245,51 @@ export function LibraryPage() {
           )}
         </div>
       ) : view === 'grid' ? (
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {visible.map((game) => (
-            <li key={game.id}>
-              <Link
-                to={`/jeux/${game.id}`}
-                className="block overflow-hidden rounded-2xl border border-stone-200 bg-card shadow-xs transition hover:shadow-md"
-              >
-                <div className="relative">
-                  <GameThumb game={game} className="aspect-[4/3] w-full text-3xl" />
-                  {isLent(game) && (
-                    <span className="absolute top-2 left-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900">Prêté</span>
-                  )}
-                </div>
-                <div className="p-3">
-                  <p className="truncate font-medium">{game.name}</p>
-                  <p className="mt-0.5 truncate text-xs text-stone-500">{subtitle(summaries.get(game.id))}</p>
-                </div>
-              </Link>
-            </li>
-          ))}
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+          {visible.map((game, i) => {
+            const count = summaries.get(game.id)?.playCount ?? 0;
+            return (
+              <li key={game.id} className="animate-pop" style={{ animationDelay: `${Math.min(i, 12) * 30}ms` }}>
+                <Link
+                  to={`/jeux/${game.id}`}
+                  className="card press group block overflow-hidden p-1.5 hover:shadow-lift"
+                >
+                  <div className="relative overflow-hidden rounded-[1.1rem]">
+                    <GameThumb game={game} className="aspect-square w-full font-display text-4xl transition duration-300 group-hover:scale-105" />
+                    <div className="absolute inset-x-1.5 top-1.5 flex items-start justify-between gap-1">
+                      {isLent(game) ? (
+                        <span className="rounded-full bg-amber-300 px-2 py-0.5 text-[11px] font-bold text-amber-950 shadow-sm">Prêté</span>
+                      ) : (
+                        <span />
+                      )}
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[11px] font-bold shadow-sm backdrop-blur-md ${
+                          count === 0 ? 'bg-black/35 text-white/90' : 'bg-white/85 text-stone-900 dark:bg-black/50 dark:text-white'
+                        }`}
+                      >
+                        {count === 0 ? 'Neuf' : `${count}×`}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="px-1.5 pt-2 pb-1">
+                    <p className="truncate leading-tight font-semibold">{game.name}</p>
+                    <p className="mt-0.5 truncate text-xs text-stone-500">{subtitle(summaries.get(game.id))}</p>
+                  </div>
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       ) : (
-        <ul className="divide-y divide-stone-200 overflow-hidden rounded-2xl border border-stone-200 bg-card">
+        <ul className="card divide-y divide-stone-100 overflow-hidden">
           {visible.map((game) => (
             <li key={game.id}>
-              <Link to={`/jeux/${game.id}`} className="flex items-center gap-3 p-3 hover:bg-stone-50">
-                <GameThumb game={game} className="size-12 shrink-0 rounded-xl text-sm" />
+              <Link to={`/jeux/${game.id}`} className="flex items-center gap-3 px-3.5 py-3 transition active:bg-stone-50 md:hover:bg-stone-50">
+                <GameThumb game={game} className="size-13 shrink-0 rounded-2xl text-sm shadow-sm" />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-medium">
+                  <p className="truncate font-semibold">
                     {game.name}
-                    {isLent(game) && <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900">Prêté</span>}
+                    {isLent(game) && <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">Prêté</span>}
                   </p>
                   <p className="truncate text-xs text-stone-500">
                     {subtitle(summaries.get(game.id))} · {formatPlayers(game)}

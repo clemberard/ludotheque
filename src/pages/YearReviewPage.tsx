@@ -64,7 +64,7 @@ export function YearReviewPage() {
       />
 
       {r.plays === 0 ? (
-        <div className="rounded-2xl border border-dashed border-stone-300 bg-card p-8 text-center text-sm text-stone-600">
+        <div className="empty-state">
           Aucune partie en {year}.
           {r.purchases.count > 0 && ` ${plural(r.purchases.count, 'jeu acheté', 'jeux achetés')} quand même !`}
         </div>

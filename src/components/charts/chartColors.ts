@@ -21,11 +21,11 @@ const dark: typeof light = {
   series: '#818cf8',
   seriesActive: '#a5b4fc',
   ramp: ['#4338ca', '#6366f1', '#818cf8', '#c7d2fe'],
-  empty: '#2e2a27',
+  empty: '#2a2933',
   ink: '#a8a29e',
-  grid: '#3a3532',
-  axis: '#57534e',
-  cursor: '#2e2a27',
+  grid: '#34333f',
+  axis: '#52515e',
+  cursor: '#2a2933',
   selected: '#fafaf9',
 };
 

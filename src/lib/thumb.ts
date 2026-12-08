@@ -20,7 +20,15 @@ export function hueFromString(s: string): number {
   return (h >>> 0) % 360;
 }
 
+/** Dégradé dérivé du nom, avec une lueur en coin : évoque une boîte de jeu. */
 export function thumbColors(name: string): { background: string; color: string } {
   const hue = hueFromString(name);
-  return { background: `hsl(${hue} 55% 42%)`, color: 'white' };
+  const hue2 = (hue + 40) % 360;
+  return {
+    background: [
+      'radial-gradient(120% 90% at 100% 0%, rgb(255 255 255 / 0.28), transparent 55%)',
+      `linear-gradient(145deg, oklch(66% 0.15 ${hue}), oklch(48% 0.16 ${hue2}))`,
+    ].join(', '),
+    color: 'white',
+  };
 }

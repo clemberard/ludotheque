@@ -9,6 +9,7 @@ import { MonthlyChart } from '../components/charts/MonthlyChart';
 import { Heatmap } from '../components/charts/Heatmap';
 import { PlayerAvatar } from '../components/PlayerAvatar';
 import { GameThumb } from '../components/GameThumb';
+import { ClockIcon, DiceIcon, FlameIcon, TrophyIcon } from '../components/Icons';
 import { filterByPeriod, percent, periodLabel, type Period } from '../stats/common';
 import { costPerPlay, mostPlayed, shelfOfShame, winRates } from '../stats/games';
 import { scoreRecords, tenByTen } from '../stats/records';
@@ -64,7 +65,7 @@ export function StatsPage() {
     return (
       <>
         <PageHeader title="Statistiques" />
-        <div className="rounded-2xl border border-dashed border-stone-300 bg-card p-8 text-center text-sm text-stone-600">
+        <div className="empty-state">
           Les statistiques apparaîtront après ta première partie.{' '}
           <Link to="/parties/nouvelle" className="font-medium text-indigo-700 hover:underline">Enregistrer une partie</Link>
         </div>
@@ -79,7 +80,7 @@ export function StatsPage() {
         actions={
           <Link
             to="/stats/bilan"
-            className="inline-flex items-center rounded-lg border border-stone-300 bg-card px-3 py-2 text-sm font-medium hover:bg-stone-50"
+            className="press inline-flex min-h-10 items-center rounded-xl bg-card px-4 py-2 text-sm font-semibold shadow-card ring-1 ring-stone-900/8 hover:bg-stone-50 dark:ring-white/10"
           >
             Bilan de l’année
           </Link>
@@ -91,18 +92,22 @@ export function StatsPage() {
       </div>
 
       <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile label="Parties" value={plays.length} detail={plural(s.distinctGames, 'jeu différent', 'jeux différents')} />
+        <StatTile tone="indigo" icon={<DiceIcon />} label="Parties" value={plays.length} detail={plural(s.distinctGames, 'jeu différent', 'jeux différents')} />
         <StatTile
+          tone="emerald"
+          icon={<ClockIcon />}
           label="Temps de jeu"
           value={s.time.minutes ? formatDuration(s.time.minutes) : '—'}
           detail={s.time.withoutDuration ? `${plural(s.time.withoutDuration, 'partie')} sans durée` : undefined}
         />
         <StatTile
+          tone="amber"
+          icon={<TrophyIcon />}
           label="Plus longue série"
           value={plural(s.longest.weeks, 'semaine')}
           detail={s.longest.from ? `à partir du ${formatDate(s.longest.from)}` : undefined}
         />
-        <StatTile label="Série en cours" value={plural(s.current, 'semaine')} detail="avec au moins une partie" />
+        <StatTile tone="rose" icon={<FlameIcon />} label="Série en cours" value={plural(s.current, 'semaine')} detail="avec au moins une partie" />
       </div>
 
       <div className="grid gap-x-4 lg:grid-cols-2">
@@ -183,7 +188,7 @@ export function StatsPage() {
             aria-valuenow={s.tenByTen.progress}
             className="mb-4 h-2 overflow-hidden rounded-full bg-stone-100"
           >
-            <div className="h-full rounded-full bg-indigo-600" style={{ width: `${(s.tenByTen.progress / s.tenByTen.goal) * 100}%` }} />
+            <div className="h-full rounded-full bg-linear-to-r from-indigo-500 to-violet-500" style={{ width: `${(s.tenByTen.progress / s.tenByTen.goal) * 100}%` }} />
           </div>
           {s.tenByTen.games.length === 0 ? (
             <p className="text-sm text-stone-500">Aucune partie sur cette période.</p>
@@ -253,7 +258,7 @@ export function StatsPage() {
           <ol className="divide-y divide-stone-100">
             {costs.map((c) => (
               <li key={c.game.id}>
-                <Link to={`/jeux/${c.game.id}`} className="flex items-center justify-between gap-3 py-2 text-sm hover:text-indigo-700">
+                <Link to={`/jeux/${c.game.id}`} className="flex items-center justify-between gap-3 py-2.5 text-sm hover:text-indigo-700">
                   <span className="min-w-0 truncate font-medium">{c.game.name}</span>
                   <span className="shrink-0 text-right">
                     <span className="font-semibold tabular-nums">{c.cost === undefined ? '—' : formatPrice(c.cost)}</span>
@@ -274,8 +279,8 @@ export function StatsPage() {
             <ul className="divide-y divide-stone-100">
               {shame.map((g) => (
                 <li key={g.id}>
-                  <Link to={`/jeux/${g.id}`} className="flex items-center gap-3 py-2 text-sm hover:text-indigo-700">
-                    <GameThumb game={g} className="size-9 shrink-0 rounded-lg text-xs" />
+                  <Link to={`/jeux/${g.id}`} className="flex items-center gap-3 py-2.5 text-sm hover:text-indigo-700">
+                    <GameThumb game={g} className="size-10 shrink-0 rounded-xl text-xs shadow-sm" />
                     <span className="min-w-0 flex-1 truncate font-medium">{g.name}</span>
                     <span className="shrink-0 text-xs text-stone-500">{g.purchase?.date ? `acheté le ${formatDate(g.purchase.date)}` : 'date d’achat inconnue'}</span>
                   </Link>

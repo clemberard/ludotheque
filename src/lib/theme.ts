@@ -4,7 +4,7 @@ import { useSyncExternalStore } from 'react';
 export type ThemePreference = 'system' | 'light' | 'dark';
 
 export const THEME_KEY = 'ludotheque:theme';
-const THEME_COLORS = { light: '#4f46e5', dark: '#0c0a09' } as const;
+const THEME_COLORS = { light: '#f7f4ef', dark: '#0f0e15' } as const;
 
 export function parsePreference(value: string | null | undefined): ThemePreference {
   return value === 'light' || value === 'dark' ? value : 'system';

@@ -9,9 +9,9 @@ import type {
 
 export function Section({ title, description, children }: { title: string; description?: ReactNode; children: ReactNode }) {
   return (
-    <section className="mb-4 rounded-2xl border border-stone-200 bg-card p-5">
-      <h2 className="font-semibold">{title}</h2>
-      {description && <div className="mt-1 text-sm text-stone-600">{description}</div>}
+    <section className="card mb-4 animate-rise p-5">
+      <h2 className="text-lg leading-tight font-semibold">{title}</h2>
+      {description && <div className="mt-1 text-sm text-stone-500">{description}</div>}
       <div className="mt-4">{children}</div>
     </section>
   );
@@ -40,50 +40,52 @@ export function CollapsibleSection({
     if (forceOpen) setOpen(true);
   }, [forceOpen]);
   return (
-    <details
-      open={open}
-      onToggle={(e) => setOpen(e.currentTarget.open)}
-      className="group mb-4 rounded-2xl border border-stone-200 bg-card"
-    >
-      <summary className="flex cursor-pointer list-none items-center gap-2 p-5 [&::-webkit-details-marker]:hidden">
-        <span className="font-semibold">{title}</span>
+    <details open={open} onToggle={(e) => setOpen(e.currentTarget.open)} className="card group mb-4">
+      <summary className="flex min-h-14 cursor-pointer list-none items-center gap-2 px-5 py-4 [&::-webkit-details-marker]:hidden">
+        <span className="font-display text-lg leading-tight font-semibold">{title}</span>
         {!open && summary && <span className="min-w-0 flex-1 truncate text-sm text-stone-500">· {summary}</span>}
-        <svg viewBox="0 0 24 24" className="ml-auto size-5 shrink-0 text-stone-400 transition group-open:rotate-90" fill="none" stroke="currentColor" strokeWidth={1.8} aria-hidden="true">
-          <path d="m9 6 6 6-6 6" />
-        </svg>
+        <span className="ml-auto flex size-8 shrink-0 items-center justify-center rounded-full bg-stone-100 text-stone-500 transition group-open:rotate-90">
+          <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" aria-hidden="true">
+            <path d="m9 6 6 6-6 6" />
+          </svg>
+        </span>
       </summary>
       <div className="px-5 pb-5">{children}</div>
     </details>
   );
 }
 
-type Variant ='primary' | 'secondary' | 'danger' | 'ghost';
+type Variant = 'primary' | 'secondary' | 'danger' | 'ghost';
 
 const variants: Record<Variant, string> = {
-  primary: 'bg-indigo-600 text-white hover:bg-indigo-700 dark:hover:bg-indigo-500 disabled:bg-indigo-300',
-  secondary: 'border border-stone-300 bg-card hover:bg-stone-50 disabled:text-stone-400',
-  danger: 'bg-red-600 text-white hover:bg-red-700 dark:hover:bg-red-500 disabled:bg-red-300',
+  primary: 'btn-brand',
+  secondary: 'bg-card text-stone-800 shadow-card ring-1 ring-stone-900/8 hover:bg-stone-50 disabled:text-stone-400 dark:ring-white/10',
+  danger: 'bg-red-600 text-white shadow-sm hover:bg-red-700 dark:hover:bg-red-500 disabled:bg-red-300',
   ghost: 'text-stone-600 hover:bg-stone-100 disabled:text-stone-400',
 };
 
+/** Classes d'un bouton, pour styler aussi un `<Link>` comme un bouton. */
+export const buttonClass = (variant: Variant = 'secondary', className = '') =>
+  `press inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold disabled:cursor-not-allowed md:min-h-10 ${variants[variant]} ${className}`;
+
 export function Button({ variant = 'secondary', className = '', ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) {
-  return (
-    <button
-      type="button"
-      className={`inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition disabled:cursor-not-allowed ${variants[variant]} ${className}`}
-      {...props}
-    />
-  );
+  return <button type="button" className={buttonClass(variant, className)} {...props} />;
 }
 
-const controlClass = (error?: string) =>
-  `mt-1 block w-full rounded-lg border bg-card px-3 py-2 text-base shadow-xs outline-none placeholder:text-stone-400 focus:ring-2 sm:text-sm ${
-    error ? 'border-red-400 focus:border-red-500 focus:ring-red-500/20' : 'border-stone-300 focus:border-indigo-500 focus:ring-indigo-500/20'
+/** Puce cliquable (filtres, tags). */
+export const chipClass = (active: boolean) =>
+  `press inline-flex min-h-9 shrink-0 items-center rounded-full px-3.5 py-1.5 text-sm font-medium ${
+    active
+      ? 'btn-brand shadow-none!'
+      : 'bg-card text-stone-700 ring-1 ring-stone-900/10 hover:bg-stone-50 dark:ring-white/10'
   }`;
 
+const controlClass = (error?: string) =>
+  `input mt-1.5 block w-full md:text-sm ${error ? 'border-red-400! focus:shadow-[0_0_0_4px_rgb(239_68_68/0.15)]!' : ''}`;
+
 function FieldFooter({ hint, error }: { hint?: ReactNode; error?: string }) {
-  if (error) return <span className="mt-1 block text-xs text-red-700">{error}</span>;
-  if (hint) return <span className="mt-1 block text-xs text-stone-500">{hint}</span>;
+  if (error) return <span className="mt-1.5 block text-xs font-medium text-red-700">{error}</span>;
+  if (hint) return <span className="mt-1.5 block text-xs text-stone-500">{hint}</span>;
   return null;
 }
 
@@ -93,10 +95,12 @@ interface FieldExtras {
   error?: string;
 }
 
+const labelClass = 'text-sm font-semibold text-stone-700';
+
 export function Field({ label, hint, error, className = '', ...props }: ComponentProps<'input'> & FieldExtras) {
   return (
     <label className={`block ${className}`}>
-      <span className="text-sm font-medium">{label}</span>
+      <span className={labelClass}>{label}</span>
       <input className={controlClass(error)} aria-invalid={!!error} {...props} />
       <FieldFooter hint={hint} error={error} />
     </label>
@@ -113,7 +117,7 @@ export function SelectField({
 }: SelectHTMLAttributes<HTMLSelectElement> & FieldExtras) {
   return (
     <label className={`block ${className}`}>
-      <span className="text-sm font-medium">{label}</span>
+      <span className={labelClass}>{label}</span>
       <select className={controlClass(error)} aria-invalid={!!error} {...props}>
         {children}
       </select>
@@ -125,7 +129,7 @@ export function SelectField({
 export function TextAreaField({ label, hint, error, className = '', ...props }: TextareaHTMLAttributes<HTMLTextAreaElement> & FieldExtras) {
   return (
     <label className={`block ${className}`}>
-      <span className="text-sm font-medium">{label}</span>
+      <span className={labelClass}>{label}</span>
       <textarea className={controlClass(error)} rows={3} aria-invalid={!!error} {...props} />
       <FieldFooter hint={hint} error={error} />
     </label>
@@ -145,7 +149,11 @@ export function Segmented<T extends string>({
   label: string;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="inline-flex flex-wrap gap-1 rounded-xl bg-stone-100 p-1">
+    <div
+      role="radiogroup"
+      aria-label={label}
+      className="flex w-full gap-1 rounded-2xl bg-stone-900/5 p-1 sm:inline-flex sm:w-auto dark:bg-white/5"
+    >
       {options.map((o) => (
         <button
           key={o.value}
@@ -153,8 +161,8 @@ export function Segmented<T extends string>({
           role="radio"
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
-          className={`rounded-lg px-3 py-1.5 text-sm font-medium transition ${
-            value === o.value ? 'bg-card text-stone-900 shadow-sm dark:bg-stone-200' : 'text-stone-600 hover:text-stone-900'
+          className={`press min-h-10 flex-1 rounded-xl px-3.5 py-1.5 text-sm font-semibold whitespace-nowrap sm:flex-none ${
+            value === o.value ? 'bg-card text-stone-900 shadow-card' : 'text-stone-500 hover:text-stone-900'
           }`}
         >
           {o.label}
@@ -166,13 +174,13 @@ export function Segmented<T extends string>({
 
 export function Alert({ tone, children }: { tone: 'error' | 'warning' | 'success' | 'info'; children: ReactNode }) {
   const tones = {
-    error: 'border-red-200 bg-red-50 text-red-900',
-    warning: 'border-amber-200 bg-amber-50 text-amber-900',
-    success: 'border-emerald-200 bg-emerald-50 text-emerald-900',
-    info: 'border-indigo-200 bg-indigo-50 text-indigo-900',
+    error: 'bg-red-50 text-red-900 ring-red-200',
+    warning: 'bg-amber-50 text-amber-900 ring-amber-200',
+    success: 'bg-emerald-50 text-emerald-900 ring-emerald-200',
+    info: 'bg-indigo-50 text-indigo-900 ring-indigo-200',
   };
   return (
-    <div role={tone === 'error' ? 'alert' : 'status'} className={`rounded-lg border px-3 py-2 text-sm ${tones[tone]}`}>
+    <div role={tone === 'error' ? 'alert' : 'status'} className={`animate-rise rounded-2xl px-4 py-3 text-sm ring-1 ${tones[tone]}`}>
       {children}
     </div>
   );

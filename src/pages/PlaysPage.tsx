@@ -8,7 +8,7 @@ import { formatDate, parseISODate, todayISO } from '../lib/dates';
 import { useData } from '../store/useData';
 import { PageHeader } from '../components/PageHeader';
 import { PlayRow } from '../components/PlayRow';
-import { PlusIcon, ReplayIcon } from '../components/Icons';
+import { PlusIcon, ReplayIcon, SearchIcon } from '../components/Icons';
 import { plural } from '../lib/format';
 import { compareText, distinctValues } from '../lib/text';
 import { downloadText } from '../lib/download';
@@ -47,10 +47,10 @@ function FilterPanel({
 }) {
   const count = activeFilterCount(filters);
   return (
-    <details open={count > 0} className="group mb-4 rounded-2xl border border-stone-200 bg-card">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-2.5 text-sm font-medium [&::-webkit-details-marker]:hidden">
+    <details open={count > 0} className="card group mb-4">
+      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold [&::-webkit-details-marker]:hidden">
         <span>
-          Filtres{count > 0 && <span className="ml-1.5 rounded-full bg-indigo-600 px-1.5 py-0.5 text-xs text-white">{count}</span>}
+          Filtres{count > 0 && <span className="btn-brand ml-1.5 rounded-full px-1.5 py-0.5 text-xs shadow-none!">{count}</span>}
         </span>
         <span className="text-stone-400 transition group-open:rotate-180" aria-hidden="true">▾</span>
       </summary>
@@ -214,7 +214,7 @@ export function PlaysPage() {
                         to={`/parties/nouvelle?depuis=${play.id}`}
                         title="Rejouer (mêmes joueurs, aujourd’hui)"
                         aria-label={`Rejouer à ${gamesById.get(play.gameId)!.name} avec les mêmes joueurs`}
-                        className="mr-2 shrink-0 rounded-lg p-2 text-stone-400 hover:bg-stone-100 hover:text-indigo-700"
+                        className="press mr-2.5 flex size-10 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-indigo-700 hover:bg-indigo-100"
                       >
                         <ReplayIcon className="size-5" />
                       </Link>
@@ -238,7 +238,7 @@ export function PlaysPage() {
           canEdit && (
             <Link
               to="/parties/nouvelle"
-              className="hidden items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 dark:hover:bg-indigo-500 md:inline-flex"
+              className="hidden items-center gap-1.5 rounded-lg btn-brand press px-3 py-2 text-sm font-semibold md:inline-flex"
             >
               <PlusIcon className="size-4" /> Nouvelle partie
             </Link>
@@ -246,14 +246,17 @@ export function PlaysPage() {
         }
       />
       {viewToggle}
-      <input
-        type="search"
-        value={filters.q}
-        onChange={(e) => update({ q: e.target.value })}
-        placeholder="Rechercher un jeu, un joueur, un lieu…"
-        aria-label="Rechercher une partie"
-        className="mb-3 block w-full rounded-lg border border-stone-300 bg-card px-3 py-2 text-base shadow-xs outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 sm:text-sm"
-      />
+      <label className="relative mb-3 block">
+        <SearchIcon className="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-stone-400" />
+        <input
+          type="search"
+          value={filters.q}
+          onChange={(e) => update({ q: e.target.value })}
+          placeholder="Rechercher un jeu, un joueur, un lieu…"
+          aria-label="Rechercher une partie"
+          className="input block w-full rounded-2xl py-3 pl-11 shadow-card md:text-sm"
+        />
+      </label>
       {plays.length > 0 && (
         <FilterPanel
           filters={filters}
@@ -266,7 +269,7 @@ export function PlaysPage() {
       )}
 
       {plays.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-stone-300 bg-card p-8 text-center text-sm text-stone-600">
+        <div className="empty-state">
           <p>Aucune partie enregistrée.</p>
           {canEdit && (
             <Link to="/parties/nouvelle" className="mt-2 inline-block font-medium text-indigo-700 hover:underline">
@@ -280,13 +283,14 @@ export function PlaysPage() {
         <div className="space-y-6">
           {months.map(({ month, plays: list }) => (
             <section key={month}>
-              <h2 className="mb-2 text-sm font-semibold text-stone-500">
-                {monthLabel(month)} <span className="font-normal">· {list.length}</span>
+              <h2 className="mb-2.5 flex items-baseline gap-2 px-1 text-lg font-bold">
+                {monthLabel(month)}
+                <span className="rounded-full bg-stone-900/5 px-2 py-0.5 font-sans text-xs font-semibold text-stone-500 dark:bg-white/10">{list.length}</span>
               </h2>
-              <ul className="divide-y divide-stone-200 overflow-hidden rounded-2xl border border-stone-200 bg-card">
+              <ul className="card divide-y divide-stone-100 overflow-hidden">
                 {list.map((play) => (
                   <li key={play.id} className="flex items-center">
-                    <Link to={`/parties/${play.id}`} className="block min-w-0 flex-1 hover:bg-stone-50">
+                    <Link to={`/parties/${play.id}`} className="block min-w-0 flex-1 transition active:bg-stone-50 md:hover:bg-stone-50">
                       <PlayRow play={play} game={gamesById.get(play.gameId)} players={playersById} expansions={gamesById} />
                     </Link>
                     {canEdit && gamesById.has(play.gameId) && (
@@ -294,7 +298,7 @@ export function PlaysPage() {
                         to={`/parties/nouvelle?depuis=${play.id}`}
                         title="Rejouer (mêmes joueurs, aujourd’hui)"
                         aria-label={`Rejouer à ${gamesById.get(play.gameId)!.name} avec les mêmes joueurs`}
-                        className="mr-2 shrink-0 rounded-lg p-2 text-stone-400 hover:bg-stone-100 hover:text-indigo-700"
+                        className="press mr-2.5 flex size-10 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-indigo-700 hover:bg-indigo-100"
                       >
                         <ReplayIcon className="size-5" />
                       </Link>

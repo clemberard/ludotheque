@@ -102,7 +102,7 @@ export function BulkGamesPage() {
             autoFocus
             spellCheck={false}
             placeholder={EXAMPLE}
-            className="block w-full rounded-lg border border-stone-300 bg-card px-3 py-2 font-mono text-base shadow-xs outline-none placeholder:text-stone-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 sm:text-sm"
+            className="block w-full input font-mono md:text-sm"
           />
         </label>
       </Section>
@@ -135,7 +135,7 @@ export function BulkGamesPage() {
 
       {rows.length > 0 && (
         <Section title={`Aperçu · ${plural(selected.length, 'jeu', 'jeux')} à ajouter`}>
-          <ul className="divide-y divide-stone-100 rounded-xl border border-stone-200">
+          <ul className="divide-y divide-stone-100 rounded-2xl ring-1 ring-stone-900/8 dark:ring-white/10">
             {rows.map((row) => {
               const p = row.parsed;
               const details = [
@@ -176,7 +176,7 @@ export function BulkGamesPage() {
         </div>
       )}
 
-      <div className="sticky bottom-[calc(var(--mobile-nav-h)+0.75rem)] z-10 flex items-center justify-end gap-2 rounded-2xl border border-stone-200 bg-card/95 p-3 shadow-lg backdrop-blur md:bottom-4">
+      <div className="sticky bottom-[calc(var(--mobile-nav-h)+0.75rem)] z-10 flex items-center justify-end gap-2 rounded-3xl bg-card/90 p-3 shadow-lift ring-1 ring-stone-900/5 backdrop-blur-xl md:bottom-4">
         <Link to="/" className="inline-flex items-center rounded-lg px-3.5 py-2 text-sm font-medium text-stone-600 hover:bg-stone-100">
           Annuler
         </Link>

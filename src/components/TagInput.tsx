@@ -33,7 +33,7 @@ export function TagInput({ label, value, onChange, suggestions }: Props) {
   return (
     <div>
       <span className="text-sm font-medium">{label}</span>
-      <div className="mt-1 flex flex-wrap items-center gap-1.5 rounded-lg border border-stone-300 bg-card px-2 py-1.5 shadow-xs focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/20">
+      <div className="input mt-1.5 flex flex-wrap items-center gap-1.5 px-2.5 py-2 focus-within:border-indigo-500 focus-within:shadow-[0_0_0_4px_rgb(99_102_241/0.15)] md:text-sm">
         {value.map((tag) => (
           <span key={tag} className="inline-flex items-center gap-1 rounded-full bg-indigo-50 py-0.5 pr-1 pl-2.5 text-sm text-indigo-800">
             {tag}
