@@ -4,7 +4,8 @@ import { useData } from '../store/useData';
 import { GameThumb } from '../components/GameThumb';
 import { PlayRow } from '../components/PlayRow';
 import { Alert, Button, Field, Section } from '../components/ui';
-import { PlusIcon } from '../components/Icons';
+import { GamepadIcon, PlusIcon } from '../components/Icons';
+import { isLendable, mediumOf } from '../collection/medium';
 import { deleteBlocker, expansionsOf, lendGame, returnGame, saveGameOp, suggestions } from '../collection/games';
 import { isLent, playSummaries } from '../collection/library';
 import type { Game } from '../data/schema';
@@ -174,6 +175,8 @@ export function GamePage() {
   const summary = summaries.get(game.id);
   const playGameId = base?.id ?? game.id;
   const stats = gameStats(game, games, plays, players);
+  const video = mediumOf(game, gamesById) === 'video';
+  const platform = game.platform ?? base?.platform;
 
   return (
     <>
@@ -186,7 +189,16 @@ export function GamePage() {
         <GameThumb game={game} className="aspect-[4/3] w-full shrink-0 rounded-3xl font-display text-6xl shadow-lift sm:w-60" />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            {game.kind === 'expansion' && <span className="rounded-full bg-violet-100 px-2 py-0.5 text-xs font-medium text-violet-800">Extension</span>}
+            {video && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-sky-100 px-2 py-0.5 text-xs font-medium text-sky-900">
+                <GamepadIcon className="size-3.5" strokeWidth={2.2} />
+                Jeu vidéo{platform ? ` · ${platform}` : ''}
+              </span>
+            )}
+            {game.format === 'digital' && <span className="rounded-full bg-stone-200 px-2 py-0.5 text-xs font-medium text-stone-700">Dématérialisé</span>}
+            {game.kind === 'expansion' && (
+              <span className="rounded-full bg-violet-100 px-2 py-0.5 text-xs font-medium text-violet-800">{video ? 'DLC' : 'Extension'}</span>
+            )}
             {game.status !== 'owned' && <span className="rounded-full bg-stone-200 px-2 py-0.5 text-xs font-medium text-stone-700">{statusLabel[game.status]}</span>}
             {isLent(game) && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900">Prêté</span>}
           </div>
@@ -214,8 +226,8 @@ export function GamePage() {
 
       <Section title="Infos">
         <dl className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">
-          <Info label="Joueurs">{formatPlayers(game)}</Info>
-          <Info label="Durée">{formatDuration(game.playTimeMin)}</Info>
+          <Info label={video ? 'Joueurs en local' : 'Joueurs'}>{formatPlayers(game)}</Info>
+          <Info label={video ? 'Durée d’une session' : 'Durée'}>{formatDuration(game.playTimeMin)}</Info>
           <Info label="Âge">{game.minAge ? `${game.minAge} ans et +` : '—'}</Info>
           <Info label="Score">{game.scoring ? scoringLabel[game.scoring] : '—'}</Info>
         </dl>
@@ -234,7 +246,7 @@ export function GamePage() {
       </Section>
 
       {game.kind === 'base' && (
-        <Section title={`Extensions${expansions.length ? ` (${expansions.length})` : ''}`}>
+        <Section title={`${video ? 'DLC et extensions' : 'Extensions'}${expansions.length ? ` (${expansions.length})` : ''}`}>
           {expansions.length > 0 && (
             <ul className="mb-3 divide-y divide-stone-100">
               {expansions.map((ext) => (
@@ -252,7 +264,7 @@ export function GamePage() {
           )}
           {canEdit ? (
             <Link to={`/jeux/nouveau?base=${game.id}`} className="text-sm font-medium text-indigo-700 hover:underline">
-              + Ajouter une extension
+              {video ? '+ Ajouter un DLC' : '+ Ajouter une extension'}
             </Link>
           ) : (
             expansions.length === 0 && <p className="text-sm text-stone-500">Aucune extension.</p>
@@ -268,7 +280,7 @@ export function GamePage() {
         </dl>
       </Section>
 
-      {game.status === 'owned' && <LoanSection game={game} />}
+      {game.status === 'owned' && isLendable(game) && <LoanSection game={game} />}
 
       {stats.plays > 0 && (
         <Section title="Statistiques">

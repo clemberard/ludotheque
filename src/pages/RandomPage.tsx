@@ -3,8 +3,9 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useData } from '../store/useData';
 import { PageHeader } from '../components/PageHeader';
 import { GameThumb } from '../components/GameThumb';
-import { Button, Section, buttonClass, chipClass as chip } from '../components/ui';
-import { ShuffleIcon } from '../components/Icons';
+import { Button, Section, Segmented, buttonClass, chipClass as chip } from '../components/ui';
+import { GamepadIcon, ShuffleIcon } from '../components/Icons';
+import { hasVideoGames, isVideo, mediumOptions } from '../collection/medium';
 import { playSummaries } from '../collection/library';
 import { criteriaFromParams, criteriaToParams, eligibleGames, pickReason, weightedPick, type PickCriteria } from '../collection/pick';
 import { distinctValues, normalize } from '../lib/text';
@@ -30,9 +31,16 @@ export function RandomPage() {
 
   const summaries = useMemo(() => playSummaries(plays), [plays]);
   const candidates = useMemo(() => eligibleGames(games, criteria), [games, criteria]);
+  const showMedium = useMemo(() => hasVideoGames(games.filter((g) => g.kind === 'base' && g.status === 'owned')), [games]);
+  // Les tags proposés suivent le support choisi.
   const tags = useMemo(
-    () => distinctValues(games.filter((g) => g.kind === 'base' && g.status === 'owned').flatMap((g) => g.tags ?? [])),
-    [games],
+    () =>
+      distinctValues(
+        games
+          .filter((g) => g.kind === 'base' && g.status === 'owned' && (criteria.medium === 'all' || (g.medium ?? 'board') === criteria.medium))
+          .flatMap((g) => g.tags ?? []),
+      ),
+    [games, criteria.medium],
   );
   const picked = candidates.find((c) => c.game.id === pickedId);
   const today = todayISO();
@@ -45,10 +53,21 @@ export function RandomPage() {
 
   return (
     <>
-      <PageHeader title="On joue à quoi ?" subtitle="Un tirage parmi les jeux de ta collection, qui favorise ceux qui prennent la poussière." />
+      <PageHeader
+        title="On joue à quoi ?"
+        subtitle={`Un tirage parmi les jeux de ta collection${showMedium ? ', sur la table ou sur l’écran' : ''}, qui favorise ceux qui prennent la poussière.`}
+      />
 
       <Section title="Ce soir">
         <div className="space-y-4">
+          {showMedium && (
+            <Segmented
+              label="Support"
+              value={criteria.medium}
+              onChange={(medium) => update({ medium, tags: [] })}
+              options={mediumOptions.map((o) => (o.value === 'all' ? { ...o, label: 'Les deux' } : o))}
+            />
+          )}
           <div className="flex flex-wrap items-center gap-x-5 gap-y-3 text-sm">
             <label className="flex items-center gap-2">
               On est
@@ -117,6 +136,12 @@ export function RandomPage() {
             </p>
             <h2 className="mt-2 text-3xl leading-tight font-bold">{picked.game.name}</h2>
             <p className="mt-1 text-sm text-stone-500">
+              {isVideo(picked.game) && (
+                <span className="mr-1 inline-flex items-center gap-1 font-semibold text-stone-700 dark:text-stone-300">
+                  <GamepadIcon className="size-4" strokeWidth={2.2} />
+                  {picked.game.platform ?? 'Jeu vidéo'} ·
+                </span>
+              )}
               {formatPlayers(picked.game)}
               {picked.game.playTimeMin ? ` · ${formatDuration(picked.game.playTimeMin)}` : ''}
             </p>

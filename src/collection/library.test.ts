@@ -10,8 +10,11 @@ import {
 } from './library';
 import { distinctValues, normalize } from '../lib/text';
 import { formatDuration, formatPlayers } from '../lib/format';
+import { filterByMedium } from './medium';
 
-const data = demoDataset();
+// Les jeux de société de la démo (les jeux vidéo ont leurs propres tests).
+const demo = demoDataset();
+const data = filterByMedium(demo.games, demo.plays, 'board');
 const summaries = playSummaries(data.plays);
 const names = (f: Partial<LibraryFilters>) => filterGames(data.games, summaries, { ...defaultFilters, ...f }).map((g) => g.name);
 
@@ -74,7 +77,7 @@ describe('filterGames', () => {
 
 describe('filtres ↔ URL', () => {
   it('fait l’aller-retour et ignore les valeurs invalides', () => {
-    const f: LibraryFilters = { q: 'azul', status: 'all', players: 3, maxDuration: 60, neverPlayed: true, lent: false, sort: 'playCount' };
+    const f: LibraryFilters = { q: 'azul', status: 'all', medium: 'all', players: 3, maxDuration: 60, neverPlayed: true, lent: false, sort: 'playCount' };
     expect(filtersFromParams(filtersToParams(f))).toEqual(f);
     expect(filtersToParams(defaultFilters).toString()).toBe('');
     expect(filtersFromParams(new URLSearchParams('statut=nimporte&joueurs=-2&tri=x'))).toEqual(defaultFilters);

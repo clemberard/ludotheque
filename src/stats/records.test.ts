@@ -2,8 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { demoDataset } from '../data/demoData';
 import type { Participant, Play } from '../data/schema';
 import { availableYears, headToHead, opponents, scoreRecords, tenByTen, yearReview } from './records';
+import { filterByMedium } from '../collection/medium';
 
-const { games, players } = demoDataset();
+// Les jeux de société de la démo (les jeux vidéo ont leurs propres tests).
+const demo = demoDataset();
+const { games } = filterByMedium(demo.games, demo.plays, 'board');
+const { players } = demo;
 const T = '2026-01-01T00:00:00.000Z';
 let n = 0;
 const play = (date: string, participants: Participant[], extra: Partial<Play> = {}): Play => ({

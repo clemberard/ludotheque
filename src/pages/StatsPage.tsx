@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useData } from '../store/useData';
 import { PageHeader } from '../components/PageHeader';
 import { Section, Segmented } from '../components/ui';
@@ -16,15 +16,26 @@ import { scoreRecords, tenByTen } from '../stats/records';
 import { currentWeekStreak, longestWeekStreak, playsByMonth, shiftMonth, totalPlayTime } from '../stats/history';
 import { formatDate, todayISO } from '../lib/dates';
 import { formatDuration, formatPrice, plural } from '../lib/format';
+import { filterByMedium, hasVideoGames, mediumFromParam, mediumOptions, mediumToParam, type MediumFilter } from '../collection/medium';
 
 const periods: { value: Period; label: string }[] = (['12m', 'year', 'all'] as Period[]).map((p) => ({ value: p, label: periodLabel[p] }));
 
 export function StatsPage() {
-  const games = useData((s) => s.data.games);
-  const allPlays = useData((s) => s.data.plays);
+  const allGames = useData((s) => s.data.games);
+  const everyPlay = useData((s) => s.data.plays);
   const players = useData((s) => s.data.players);
   const [period, setPeriod] = useState<Period>('12m');
   const today = todayISO();
+
+  // Jeux de société / jeux vidéo : dans l'URL, partagé avec le bilan de l'année.
+  const [params, setParams] = useSearchParams();
+  const showMedium = hasVideoGames(allGames);
+  const medium: MediumFilter = showMedium ? mediumFromParam(params.get('type')) : 'all';
+  const setMedium = (m: MediumFilter) => {
+    const v = mediumToParam(m);
+    setParams(v ? { type: v } : {}, { replace: true });
+  };
+  const { games, plays: allPlays } = useMemo(() => filterByMedium(allGames, everyPlay, medium), [allGames, everyPlay, medium]);
 
   const plays = useMemo(() => filterByPeriod(allPlays, period, today), [allPlays, period, today]);
 
@@ -61,7 +72,7 @@ export function StatsPage() {
 
   const coopWins = s.coop.filter((p) => p.coopResult === 'win').length;
 
-  if (allPlays.length === 0) {
+  if (everyPlay.length === 0) {
     return (
       <>
         <PageHeader title="Statistiques" />
@@ -79,7 +90,7 @@ export function StatsPage() {
         title="Statistiques"
         actions={
           <Link
-            to="/stats/bilan"
+            to={medium === 'all' ? '/stats/bilan' : `/stats/bilan?type=${mediumToParam(medium)}`}
             className="press inline-flex min-h-10 items-center rounded-xl bg-card px-4 py-2 text-sm font-semibold shadow-card ring-1 ring-stone-900/8 hover:bg-stone-50 dark:ring-white/10"
           >
             Bilan de l’année
@@ -87,8 +98,9 @@ export function StatsPage() {
         }
       />
       {/* Un seul filtre, au-dessus de tout ce qu'il pilote */}
-      <div className="mb-4">
+      <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
         <Segmented label="Période" value={period} onChange={setPeriod} options={periods} />
+        {showMedium && <Segmented label="Support" value={medium} onChange={setMedium} options={mediumOptions} />}
       </div>
 
       <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">

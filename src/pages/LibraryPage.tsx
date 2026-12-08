@@ -3,8 +3,9 @@ import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { useData } from '../store/useData';
 import { GameThumb } from '../components/GameThumb';
 import { PageHeader } from '../components/PageHeader';
-import { FilterIcon, GridIcon, ListIcon, PlusIcon, SearchIcon, ShuffleIcon, StackIcon } from '../components/Icons';
-import { Alert, buttonClass, chipClass } from '../components/ui';
+import { FilterIcon, GamepadIcon, GridIcon, ListIcon, PlusIcon, SearchIcon, ShuffleIcon, StackIcon } from '../components/Icons';
+import { Alert, Segmented, buttonClass, chipClass } from '../components/ui';
+import { hasVideoGames, isVideo, mediumOptions, platformsOf } from '../collection/medium';
 import {
   activeFilterCount,
   defaultFilters,
@@ -73,12 +74,15 @@ export function LibraryPage() {
   const visible = useMemo(() => filterGames(games, summaries, filters), [games, summaries, filters]);
   const filterCount = activeFilterCount(filters);
   const ownedCount = games.filter((g) => g.kind === 'base' && g.status === 'owned').length;
+  const showMedium = hasVideoGames(games);
+  const videoCount = games.filter((g) => g.kind === 'base' && g.status === 'owned' && isVideo(g)).length;
+  const platforms = useMemo(() => platformsOf(games.filter(isVideo)), [games]);
 
   return (
     <>
       <PageHeader
         title="Ludothèque"
-        subtitle={status === 'loading' && games.length === 0 ? 'Chargement…' : plural(ownedCount, 'jeu', 'jeux') + ' dans la collection'}
+        subtitle={status === 'loading' && games.length === 0 ? 'Chargement…' : plural(ownedCount, 'jeu', 'jeux') + ' dans la collection' + (videoCount ? `, dont ${plural(videoCount, 'jeu vidéo', 'jeux vidéo')}` : '')}
         actions={
           <div className="flex shrink-0 items-center gap-2">
             <Link
@@ -115,6 +119,25 @@ export function LibraryPage() {
         </div>
       )}
 
+      {/* Jeux de société / jeux vidéo : visible dès qu'il y a un jeu vidéo */}
+      {showMedium && (
+        <div className="mb-3 space-y-3">
+          <Segmented label="Support" value={filters.medium} onChange={(medium) => update({ medium, platform: undefined })} options={mediumOptions} />
+          {filters.medium === 'video' && platforms.length > 1 && (
+            <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4" role="group" aria-label="Plateforme">
+              <button type="button" className={chipClass(!filters.platform)} onClick={() => update({ platform: undefined })}>
+                Toutes
+              </button>
+              {platforms.map((p) => (
+                <button key={p} type="button" className={chipClass(filters.platform === p)} onClick={() => update({ platform: p })}>
+                  {p}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Recherche + tri + bascule filtres */}
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <label className="relative block min-w-0 flex-1 basis-full sm:basis-60">
@@ -123,7 +146,7 @@ export function LibraryPage() {
             type="search"
             value={filters.q}
             onChange={(e) => update({ q: e.target.value })}
-            placeholder="Rechercher un jeu, un éditeur, un tag…"
+            placeholder={showMedium ? 'Rechercher un jeu, une console…' : 'Rechercher un jeu, un éditeur, un tag…'}
             aria-label="Rechercher"
             className="input w-full rounded-2xl py-3 pl-11 shadow-card md:text-sm"
           />
@@ -215,7 +238,7 @@ export function LibraryPage() {
               <button
                 type="button"
                 className="text-indigo-700 underline-offset-2 hover:underline"
-                onClick={() => update({ ...defaultFilters, q: filters.q, sort: filters.sort })}
+                onClick={() => update({ ...defaultFilters, q: filters.q, sort: filters.sort, medium: filters.medium, platform: filters.platform })}
               >
                 Réinitialiser
               </button>
@@ -270,6 +293,12 @@ export function LibraryPage() {
                         {count === 0 ? 'Neuf' : `${count}×`}
                       </span>
                     </div>
+                    {isVideo(game) && (
+                      <span className="absolute bottom-1.5 left-1.5 inline-flex max-w-[calc(100%-0.75rem)] items-center gap-1 rounded-full bg-stone-950/70 px-2 py-0.5 text-[11px] font-bold text-white shadow-sm backdrop-blur-md">
+                        <GamepadIcon className="size-3.5 shrink-0" strokeWidth={2.2} />
+                        <span className="truncate">{game.platform ?? 'Jeu vidéo'}</span>
+                      </span>
+                    )}
                   </div>
                   <div className="px-1.5 pt-2 pb-1">
                     <p className="truncate leading-tight font-semibold">{game.name}</p>
@@ -292,6 +321,12 @@ export function LibraryPage() {
                     {isLent(game) && <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">Prêté</span>}
                   </p>
                   <p className="truncate text-xs text-stone-500">
+                    {isVideo(game) && (
+                      <span className="mr-1 inline-flex items-center gap-0.5 font-semibold text-stone-700 dark:text-stone-300">
+                        <GamepadIcon className="size-3.5" strokeWidth={2.2} />
+                        {game.platform ?? 'Jeu vidéo'} ·
+                      </span>
+                    )}
                     {subtitle(summaries.get(game.id))} · {formatPlayers(game)}
                     {game.playTimeMin ? ` · ${formatDuration(game.playTimeMin)}` : ''}
                   </p>

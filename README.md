@@ -9,6 +9,8 @@ Pensée **mobile first**, installable en PWA et hébergée sur GitHub Pages, san
 
 - **Ludothèque** : jeux et extensions, statuts (possédé, envie, vendu, donné), prêts, achats, tags et photo de la boîte.
   Recherche, filtres (« jouable à N », durée max, jamais joué, prêté) et tris.
+- **Jeux vidéo** : Mario Kart, Mario Party, Overcooked… à côté des jeux de société, avec leur plateforme (Switch, PS5, PC…) et leur format (physique ou dématérialisé, ce dernier n'étant pas prêtable).
+  Les DLC sont des extensions et suivent leur jeu de base. Dès qu'il y a un jeu vidéo, la ludothèque, « On joue à quoi ? », les statistiques et le bilan de l'année proposent un choix « Tout / Société / Vidéo ».
 - **Ajout rapide** : ajout de jeux en lot, un par ligne, avec une syntaxe courte (`Azul 2-4 45' (2017) #famille`), aperçu et détection des doublons.
   Le formulaire peut aussi s'enchaîner en série (« Enregistrer et ajouter un autre »).
 - **Parties** : modes compétitif, coop et équipes, scores, gagnants détectés automatiquement, durée, lieu, notes et photos compressées côté client.

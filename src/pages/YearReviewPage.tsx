@@ -2,7 +2,8 @@ import { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useData } from '../store/useData';
 import { PageHeader } from '../components/PageHeader';
-import { Section, SelectField } from '../components/ui';
+import { Section, Segmented, SelectField } from '../components/ui';
+import { filterByMedium, hasVideoGames, mediumFromParam, mediumOptions, mediumToParam, type MediumFilter } from '../collection/medium';
 import { StatTile } from '../components/charts/StatTile';
 import { BarList } from '../components/charts/BarList';
 import { MonthlyChart } from '../components/charts/MonthlyChart';
@@ -25,12 +26,24 @@ function evolution(current: number, previous: number): string | undefined {
 }
 
 export function YearReviewPage() {
-  const games = useData((s) => s.data.games);
-  const plays = useData((s) => s.data.plays);
+  const allGames = useData((s) => s.data.games);
+  const allPlays = useData((s) => s.data.plays);
   const players = useData((s) => s.data.players);
   const [params, setParams] = useSearchParams();
   const thisYear = todayISO().slice(0, 4);
   const year = /^\d{4}$/.test(params.get('annee') ?? '') ? params.get('annee')! : thisYear;
+
+  const showMedium = hasVideoGames(allGames);
+  const medium: MediumFilter = showMedium ? mediumFromParam(params.get('type')) : 'all';
+  const { games, plays } = useMemo(() => filterByMedium(allGames, allPlays, medium), [allGames, allPlays, medium]);
+  /** Année et support dans l'URL ; les valeurs par défaut n'y figurent pas. */
+  const go = (y: string, m: MediumFilter) => {
+    const next: Record<string, string> = {};
+    if (y !== thisYear) next.annee = y;
+    const t = mediumToParam(m);
+    if (t) next.type = t;
+    setParams(next, { replace: true });
+  };
 
   const r = useMemo(() => yearReview(year, plays, games, players), [year, plays, games, players]);
   const months = useMemo(
@@ -41,7 +54,7 @@ export function YearReviewPage() {
 
   return (
     <>
-      <Link to="/stats" className="mb-3 inline-block text-sm text-stone-500 hover:text-stone-800">
+      <Link to={medium === 'all' ? '/stats' : `/stats?type=${mediumToParam(medium)}`} className="mb-3 inline-block text-sm text-stone-500 hover:text-stone-800">
         ← Statistiques
       </Link>
       <PageHeader
@@ -51,7 +64,7 @@ export function YearReviewPage() {
           <SelectField
             label="Année"
             value={year}
-            onChange={(e) => setParams(e.target.value === thisYear ? {} : { annee: e.target.value }, { replace: true })}
+            onChange={(e) => go(e.target.value, medium)}
             className="w-32"
           >
             {years.map((y) => (
@@ -62,6 +75,12 @@ export function YearReviewPage() {
           </SelectField>
         }
       />
+
+      {showMedium && (
+        <div className="mb-4">
+          <Segmented label="Support" value={medium} onChange={(m) => go(year, m)} options={mediumOptions} />
+        </div>
+      )}
 
       {r.plays === 0 ? (
         <div className="empty-state">

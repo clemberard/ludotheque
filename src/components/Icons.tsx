@@ -150,3 +150,12 @@ export const TrophyIcon = (p: IconProps) => (
     <path d="M16 5h3v1.5A3.5 3.5 0 0 1 15.7 10M8 5H5v1.5A3.5 3.5 0 0 0 8.3 10M12 13v4M8.5 20h7M10 17h4" />
   </Icon>
 );
+
+export const GamepadIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M7.5 7h9a4.5 4.5 0 0 1 4.4 3.6l.9 4.6a2.6 2.6 0 0 1-4.5 2.2L15.5 15h-7l-1.8 2.4a2.6 2.6 0 0 1-4.5-2.2l.9-4.6A4.5 4.5 0 0 1 7.5 7Z" />
+    <path d="M8 9.5v3M6.5 11h3" />
+    <circle cx="15.5" cy="10.5" r=".6" fill="currentColor" />
+    <circle cx="17" cy="12.2" r=".6" fill="currentColor" />
+  </Icon>
+);

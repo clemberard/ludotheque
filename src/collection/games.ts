@@ -1,4 +1,4 @@
-import { gameSchema, type Dataset, type Game, type ID } from '../data/schema';
+import { gameSchema, type Dataset, type Game, type GameMedium, type ID } from '../data/schema';
 import type { Op } from '../data/ops';
 import { dedupe, distinctValues, normalize } from '../lib/text';
 
@@ -7,6 +7,9 @@ export interface GameFormValues {
   name: string;
   kind: Game['kind'];
   baseGameId: string;
+  medium: GameMedium;
+  platform: string;
+  format: '' | NonNullable<Game['format']>;
   publisher: string;
   year: string;
   minPlayers: string;
@@ -30,6 +33,9 @@ export function emptyGameForm(baseGameId?: ID): GameFormValues {
     name: '',
     kind: baseGameId ? 'expansion' : 'base',
     baseGameId: baseGameId ?? '',
+    medium: 'board',
+    platform: '',
+    format: '',
     publisher: '',
     year: '',
     minPlayers: '',
@@ -54,6 +60,9 @@ export function gameToForm(g: Game): GameFormValues {
     name: g.name,
     kind: g.kind,
     baseGameId: g.baseGameId ?? '',
+    medium: g.medium ?? 'board',
+    platform: g.platform ?? '',
+    format: g.format ?? '',
     publisher: g.publisher ?? '',
     year: str(g.year),
     minPlayers: str(g.minPlayers),
@@ -120,6 +129,11 @@ export function buildGame(v: GameFormValues, ctx: BuildContext): { game: Game } 
   }
   if (Object.keys(errors).length) return { errors };
 
+  // Une extension (DLC) suit le support de son jeu de base.
+  const base = v.kind === 'expansion' ? ctx.games.find((g) => g.id === v.baseGameId) : undefined;
+  const medium: GameMedium = base ? (base.medium ?? 'board') : v.medium;
+  const video = medium === 'video';
+
   const purchase = compact({ date: blank(v.purchaseDate), price, place: blank(v.purchasePlace) });
   const tags = dedupe(v.tags);
 
@@ -128,6 +142,9 @@ export function buildGame(v: GameFormValues, ctx: BuildContext): { game: Game } 
     name: v.name.trim(),
     kind: v.kind,
     baseGameId: v.kind === 'expansion' ? v.baseGameId : undefined,
+    medium: video ? medium : undefined,
+    platform: video && v.kind === 'base' ? blank(v.platform) : undefined,
+    format: video ? v.format || undefined : undefined,
     publisher: blank(v.publisher),
     year: parsed.year,
     minPlayers: parsed.minPlayers || undefined,
@@ -138,7 +155,7 @@ export function buildGame(v: GameFormValues, ctx: BuildContext): { game: Game } 
     imageUrl: blank(v.imageUrl),
     photoPath: ctx.photoPath,
     status: v.status,
-    loan: ctx.existing?.loan,
+    loan: video && v.format === 'digital' ? undefined : ctx.existing?.loan,
     purchase: Object.keys(purchase).length ? purchase : undefined,
     tags: tags.length ? tags : undefined,
     notes: blank(v.notes),
@@ -209,13 +226,16 @@ export function findDuplicate(games: Game[], name: string, excludeId?: ID): Game
 
 /**
  * Formulaire suivant en saisie « en série » : on garde ce qui se répète
- * d'un jeu à l'autre (type, statut, éditeur, achat, tags), le reste est vidé.
+ * d'un jeu à l'autre (type, support, plateforme, statut, éditeur, achat, tags), le reste est vidé.
  */
 export function nextGameForm(prev: GameFormValues): GameFormValues {
   return {
     ...emptyGameForm(),
     kind: prev.kind,
     baseGameId: prev.baseGameId,
+    medium: prev.medium,
+    platform: prev.platform,
+    format: prev.format,
     status: prev.status,
     publisher: prev.publisher,
     purchaseDate: prev.purchaseDate,
