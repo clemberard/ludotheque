@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { eveningOf, eveningPath } from '../plays/evenings';
 import { useData } from '../store/useData';
 import { GameThumb } from '../components/GameThumb';
 import { PlayerAvatar } from '../components/PlayerAvatar';
@@ -52,6 +53,7 @@ export function PlayPage() {
   );
   const won = (p: Participant) => (play.mode === 'teams' ? !!play.winningTeam && p.team === play.winningTeam : !!p.winner);
   const result = resultLabel(play, playersById);
+  const eveningSize = eveningOf(plays, play.date, play.location)?.plays.length ?? 0;
 
   const remove = async () => {
     try {
@@ -85,6 +87,11 @@ export function PlayPage() {
             {play.durationMin ? ` · ${formatDuration(play.durationMin)}` : ''}
             {play.location ? ` · ${play.location}` : ''}
           </p>
+          {eveningSize > 1 && (
+            <Link to={eveningPath(play)} className="mt-1.5 inline-block text-sm font-medium text-violet-700 hover:underline dark:text-violet-300">
+              🌙 Soirée de {eveningSize} parties →
+            </Link>
+          )}
         </div>
       </header>
 

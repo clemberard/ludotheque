@@ -17,6 +17,9 @@ import { PlayersPage } from './pages/PlayersPage';
 import { PlayerPage } from './pages/PlayerPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { MorePage } from './pages/MorePage';
+import { WishlistPage } from './pages/WishlistPage';
+import { EveningPage } from './pages/EveningPage';
+import { DuelPage } from './pages/DuelPage';
 
 export default function App() {
   const init = useData((s) => s.init);
@@ -37,6 +40,9 @@ export default function App() {
         <Route path="parties/nouvelle" element={<PlayFormPage key="new" />} />
         <Route path="parties/:id" element={<PlayPage />} />
         <Route path="parties/:id/modifier" element={<PlayFormPage key="edit" />} />
+        <Route path="soirees/:date" element={<EveningPage />} />
+        <Route path="envies" element={<WishlistPage />} />
+        <Route path="duel" element={<DuelPage />} />
         <Route
           path="stats"
           element={

@@ -11,11 +11,15 @@ Pensée **mobile first**, installable en PWA et hébergée sur GitHub Pages, san
   Recherche, filtres (« jouable à N », durée max, jamais joué, prêté) et tris.
 - **Jeux vidéo** : Mario Kart, Mario Party, Overcooked… à côté des jeux de société, avec leur plateforme (Switch, PS5, PC…) et leur format (physique ou dématérialisé, ce dernier n'étant pas prêtable).
   Les DLC sont des extensions et suivent leur jeu de base. Dès qu'il y a un jeu vidéo, la ludothèque, « On joue à quoi ? », les statistiques et le bilan de l'année proposent un choix « Tout / Société / Vidéo ».
+- **Liste d'envies à partager** : priorité, prix repéré et lien vers une boutique. La page « Liste d'envies » se partage en texte ou en image, pour Noël ou les anniversaires, sans rien mettre en ligne.
+- **Notes** : de 1 à 5 étoiles, modifiables d'un geste depuis la fiche du jeu. Tri « Mieux notés », et le tirage fait sortir plus souvent les jeux adorés.
 - **Ajout rapide** : ajout de jeux en lot, un par ligne, avec une syntaxe courte (`Azul 2-4 45' (2017) #famille`), aperçu et détection des doublons.
   Le formulaire peut aussi s'enchaîner en série (« Enregistrer et ajouter un autre »).
 - **Parties** : modes compétitif, coop et équipes, scores, gagnants détectés automatiquement, durée, lieu, notes et photos compressées côté client.
   Un bouton « Rejouer » préremplit une nouvelle partie à partir d'une ancienne.
   Historique avec recherche et filtres (joueur, jeu, mode, lieu, période), gardés dans l'URL.
+- **Soirées** : les parties d'un même jour au même lieu sont regroupées dans l'historique, avec un bilan (temps de jeu, roi de la soirée, jeux au programme).
+- **Duel** : le classement à deux (en couple, en famille) avec le score depuis le début et sur l'année, les séries de victoires, les jeux fétiches de chacun et la réussite en coopératif ensemble.
 - **Joueurs** : fiche par joueur avec ses parties, ses victoires, son taux de victoire, ses jeux préférés et un face-à-face contre chaque adversaire.
 - **Statistiques** : jeux les plus joués, « la honte de l'étagère » (jeux jamais joués), coût par partie, parties par mois, heatmap calendrier, séries de semaines, records de score par jeu et défi 10×10.
   Un **bilan de l'année** résume chaque année : jeux phares, découvertes, temps forts, compagnons de jeu, achats.

@@ -23,6 +23,8 @@ import { compareText } from '../lib/text';
 import { useCanEdit } from '../hooks/useCanEdit';
 import { formatPrice, statusLabel } from '../lib/format';
 import { platformSuggestions } from '../collection/medium';
+import { priorityLabel } from '../collection/wishlist';
+import { StarRating } from '../components/StarRating';
 
 export function GameFormPage() {
   const { id } = useParams();
@@ -37,7 +39,9 @@ export function GameFormPage() {
   const existing = id ? games.find((g) => g.id === id) : undefined;
   const isNew = !id;
   const [values, setValues] = useState<GameFormValues>(() =>
-    existing ? gameToForm(existing) : emptyGameForm(params.get('base') ?? undefined),
+    existing
+      ? gameToForm(existing)
+      : { ...emptyGameForm(params.get('base') ?? undefined), ...(params.get('statut') === 'envie' ? { status: 'wishlist' as const } : {}) },
   );
   // Les données arrivent parfois après le premier rendu (chargement GitHub).
   const loadedFor = useRef(existing?.id);
@@ -267,6 +271,23 @@ export function GameFormPage() {
           </div>
         </Section>
 
+        {values.status === 'wishlist' && (
+          <Section title="Envie" description="Pour la liste à partager avec la famille.">
+            <div className="space-y-4">
+              <Segmented
+                label="Priorité"
+                value={values.wishPriority || 'medium'}
+                onChange={(p) => set('wishPriority', p)}
+                options={(['high', 'medium', 'low'] as const).map((p) => ({ value: p, label: priorityLabel[p] }))}
+              />
+              <div className="grid gap-4 sm:grid-cols-[10rem_1fr]">
+                <Field label="Prix repéré (€)" inputMode="decimal" placeholder="49,90" {...input('wishPrice')} />
+                <Field label="Lien vers une boutique" placeholder="https://…" inputMode="url" {...input('wishUrl')} />
+              </div>
+            </div>
+          </Section>
+        )}
+
         <Section title="Caractéristiques">
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             <Field label="Éditeur" list="publishers" className="col-span-2" {...input('publisher')} />
@@ -298,6 +319,14 @@ export function GameFormPage() {
               <option key={p} value={p} />
             ))}
           </datalist>
+          {values.kind === 'base' && (
+            <div className="mt-4">
+              <span className="text-sm font-medium">Ma note</span>
+              <div className="mt-1">
+                <StarRating value={values.rating || undefined} onChange={(r) => set('rating', r ?? 0)} showLabel />
+              </div>
+            </div>
+          )}
           <div className="mt-4">
             <TagInput label="Tags" value={values.tags} onChange={(t) => set('tags', t)} suggestions={hints.tags} />
           </div>

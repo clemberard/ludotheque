@@ -1,6 +1,6 @@
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import type { ComponentType, SVGProps } from 'react';
-import { ChartIcon, DiceIcon, LibraryIcon, MenuIcon, PlusIcon, SettingsIcon, ShuffleIcon, UsersIcon } from './Icons';
+import { ChartIcon, DiceIcon, GiftIcon, LibraryIcon, MenuIcon, PlusIcon, SettingsIcon, ShuffleIcon, SwordsIcon, UsersIcon } from './Icons';
 import { StatusBanner, UpdateBanner } from './StatusBanner';
 import { SyncBadge } from './SyncBadge';
 import { UndoToast } from './UndoToast';
@@ -17,16 +17,18 @@ interface NavItem {
 
 const desktopNav: NavItem[] = [
   { to: '/', label: 'Ludothèque', icon: LibraryIcon, end: true, also: '/jeux' },
-  { to: '/parties', label: 'Parties', icon: DiceIcon, end: true },
+  { to: '/parties', label: 'Parties', icon: DiceIcon, end: true, also: '/soirees' },
   { to: '/stats', label: 'Stats', icon: ChartIcon },
   { to: '/hasard', label: 'On joue à quoi ?', icon: ShuffleIcon },
   { to: '/joueurs', label: 'Joueurs', icon: UsersIcon },
+  { to: '/duel', label: 'Duel', icon: SwordsIcon },
+  { to: '/envies', label: 'Liste d’envies', icon: GiftIcon },
   { to: '/parametres', label: 'Paramètres', icon: SettingsIcon },
 ];
 
 const mobileNav: NavItem[] = [
   { to: '/', label: 'Ludothèque', icon: LibraryIcon, end: true, also: '/jeux' },
-  { to: '/parties', label: 'Parties', icon: DiceIcon, end: true },
+  { to: '/parties', label: 'Parties', icon: DiceIcon, end: true, also: '/soirees' },
   { to: '/parties/nouvelle', label: 'Nouvelle', icon: PlusIcon },
   { to: '/stats', label: 'Stats', icon: ChartIcon },
   { to: '/plus', label: 'Plus', icon: MenuIcon },

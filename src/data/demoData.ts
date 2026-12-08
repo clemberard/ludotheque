@@ -23,6 +23,7 @@ const game = (g: Partial<Game> & Pick<Game, 'id' | 'name'>): Game => ({
 const games: Game[] = [
   game({
     id: 'g-azul',
+    rating: 5,
     name: 'Azul',
     publisher: 'Plan B Games',
     year: 2017,
@@ -36,6 +37,7 @@ const games: Game[] = [
   }),
   game({
     id: 'g-7wd',
+    rating: 4,
     name: '7 Wonders Duel',
     publisher: 'Repos Production',
     year: 2015,
@@ -56,6 +58,7 @@ const games: Game[] = [
   }),
   game({
     id: 'g-pandemic',
+    rating: 4,
     name: 'Pandémie',
     publisher: 'Z-Man Games',
     year: 2008,
@@ -82,6 +85,7 @@ const games: Game[] = [
   }),
   game({
     id: 'g-golf',
+    rating: 2,
     name: 'Golf (jeu de cartes)',
     minPlayers: 2,
     maxPlayers: 6,
@@ -102,11 +106,37 @@ const games: Game[] = [
     purchase: { date: '2025-02-01', price: 54 },
     notes: 'Toujours pas sorti de son blister…',
   }),
-  game({ id: 'g-ark', name: 'Ark Nova', status: 'wishlist', minPlayers: 1, maxPlayers: 4, playTimeMin: 150 }),
+  game({
+    id: 'g-ark',
+    name: 'Ark Nova',
+    status: 'wishlist',
+    minPlayers: 1,
+    maxPlayers: 4,
+    playTimeMin: 150,
+    wish: { priority: 'high', price: 59.9 },
+  }),
+  game({
+    id: 'g-cascadia',
+    name: 'Cascadia',
+    status: 'wishlist',
+    minPlayers: 1,
+    maxPlayers: 4,
+    playTimeMin: 45,
+    wish: { priority: 'medium', price: 34.9 },
+  }),
+  game({
+    id: 'g-7wd-agora',
+    name: '7 Wonders Duel – Agora',
+    kind: 'expansion',
+    baseGameId: 'g-7wd',
+    status: 'wishlist',
+    wish: { priority: 'low', price: 15 },
+  }),
 
   // Jeux vidéo à plusieurs, sur le canapé
   game({
     id: 'g-mk8',
+    rating: 5,
     name: 'Mario Kart 8 Deluxe',
     medium: 'video',
     platform: 'Switch',
@@ -132,6 +162,7 @@ const games: Game[] = [
   }),
   game({
     id: 'g-jamboree',
+    rating: 4,
     name: 'Super Mario Party Jamboree',
     medium: 'video',
     platform: 'Switch',
@@ -148,6 +179,7 @@ const games: Game[] = [
   }),
   game({
     id: 'g-overcooked',
+    rating: 4,
     name: 'Overcooked! 2',
     medium: 'video',
     platform: 'Switch',
@@ -161,6 +193,16 @@ const games: Game[] = [
     scoring: 'none',
     purchase: { date: '2024-08-01', price: 9.99 },
     tags: ['coopératif', 'familial'],
+  }),
+  game({
+    id: 'g-wonder',
+    name: 'Super Mario Bros. Wonder',
+    medium: 'video',
+    platform: 'Switch',
+    status: 'wishlist',
+    minPlayers: 1,
+    maxPlayers: 4,
+    wish: { priority: 'high', price: 49.99 },
   }),
   game({
     id: 'g-ittakestwo',
@@ -309,6 +351,31 @@ const plays: Play[] = [
       { playerId: 'p-thomas', score: 41, winner: false },
       { playerId: 'p-sarah', score: 44, winner: false },
     ],
+  }),
+  // Même soirée : on enchaîne
+  play({
+    id: 'pl-11',
+    gameId: 'g-mk8',
+    date: '2026-12-05',
+    durationMin: 30,
+    location: 'Maison',
+    participants: [
+      { playerId: 'p-moi', score: 45, winner: false },
+      { playerId: 'p-julie', score: 58, winner: true },
+      { playerId: 'p-thomas', score: 50, winner: false },
+      { playerId: 'p-sarah', score: 39, winner: false },
+    ],
+    notes: 'Revanche : Julie reprend la tête.',
+  }),
+  play({
+    id: 'pl-12',
+    gameId: 'g-overcooked',
+    date: '2026-12-05',
+    durationMin: 25,
+    location: 'Maison',
+    mode: 'coop',
+    coopResult: 'loss',
+    participants: [{ playerId: 'p-moi' }, { playerId: 'p-julie' }, { playerId: 'p-thomas' }, { playerId: 'p-sarah' }],
   }),
 ];
 

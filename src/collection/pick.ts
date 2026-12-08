@@ -80,6 +80,13 @@ export function pickWeight(summary: GamePlaySummary | undefined, today: string):
   return 1 + (Math.min(d, 730) / 730) * 3;
 }
 
+/**
+ * Bonus de note : un jeu adoré sort plus souvent, un jeu boudé moins.
+ * Sans note, rien ne change.
+ */
+export const RATING_FACTOR: Record<number, number> = { 1: 0.4, 2: 0.7, 3: 1, 4: 1.4, 5: 1.8 };
+export const ratingFactor = (rating: number | undefined) => (rating ? (RATING_FACTOR[rating] ?? 1) : 1);
+
 /** Pourquoi ce jeu : « Jamais joué », « Pas sorti depuis 8 mois »… */
 export function pickReason(summary: GamePlaySummary | undefined, today: string): string {
   if (!summary?.lastPlayed) return 'Jamais joué';
@@ -92,7 +99,7 @@ export function pickReason(summary: GamePlaySummary | undefined, today: string):
 }
 
 /**
- * Tire un jeu. `previousId` n'est pas retiré deux fois de suite (sauf s'il est
+ * Tire un jeu, pondéré par l'ancienneté de la dernière partie et la note. `previousId` n'est pas retiré deux fois de suite (sauf s'il est
  * seul). `random` renvoie un nombre dans [0, 1), comme Math.random.
  */
 export function weightedPick(
@@ -102,7 +109,7 @@ export function weightedPick(
 ): Candidate | undefined {
   const pool = candidates.length > 1 ? candidates.filter((c) => c.game.id !== opts.previousId) : candidates;
   if (pool.length === 0) return undefined;
-  const weights = pool.map((c) => (opts.pure ? 1 : pickWeight(summaries.get(c.game.id), opts.today)));
+  const weights = pool.map((c) => (opts.pure ? 1 : pickWeight(summaries.get(c.game.id), opts.today) * ratingFactor(c.game.rating)));
   const total = weights.reduce((a, b) => a + b, 0);
   let r = (opts.random ?? Math.random)() * total;
   for (const [i, w] of weights.entries()) {

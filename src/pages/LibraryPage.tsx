@@ -5,6 +5,7 @@ import { GameThumb } from '../components/GameThumb';
 import { PageHeader } from '../components/PageHeader';
 import { FilterIcon, GamepadIcon, GridIcon, ListIcon, PlusIcon, SearchIcon, ShuffleIcon, StackIcon } from '../components/Icons';
 import { Alert, Segmented, buttonClass, chipClass } from '../components/ui';
+import { StarRating } from '../components/StarRating';
 import { hasVideoGames, isVideo, mediumOptions, platformsOf } from '../collection/medium';
 import {
   activeFilterCount,
@@ -40,6 +41,8 @@ const sortOptions: { value: SortKey; label: string }[] = [
   { value: 'playCount', label: 'Nombre de parties' },
   { value: 'purchaseDate', label: 'Date d’achat' },
   { value: 'added', label: 'Ajout récent' },
+  { value: 'rating', label: 'Mieux notés' },
+  { value: 'priority', label: 'Priorité d’envie' },
 ];
 
 const durationOptions = [15, 30, 45, 60, 90, 120];
@@ -247,6 +250,12 @@ export function LibraryPage() {
         </div>
       )}
 
+      {filters.status === 'wishlist' && visible.length > 0 && (
+        <Link to="/envies" className={buttonClass('secondary', 'mb-4 w-full sm:w-auto')}>
+          🎁 Partager ma liste d’envies
+        </Link>
+      )}
+
       {visible.length === 0 ? (
         <div className="empty-state">
           {games.length === 0 ? (
@@ -320,6 +329,11 @@ export function LibraryPage() {
                     {game.name}
                     {isLent(game) && <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">Prêté</span>}
                   </p>
+                  {game.rating && (
+                    <div className="leading-none">
+                      <StarRating value={game.rating} size="sm" />
+                    </div>
+                  )}
                   <p className="truncate text-xs text-stone-500">
                     {isVideo(game) && (
                       <span className="mr-1 inline-flex items-center gap-0.5 font-semibold text-stone-700 dark:text-stone-300">

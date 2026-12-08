@@ -159,3 +159,18 @@ export const GamepadIcon = (p: IconProps) => (
     <circle cx="17" cy="12.2" r=".6" fill="currentColor" />
   </Icon>
 );
+
+export const GiftIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <rect x="3.5" y="8" width="17" height="4" rx="1" />
+    <path d="M5 12v7.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V12M12 8v12.5" />
+    <path d="M12 8S10.6 3.5 8 4.2C6 4.8 6.6 8 9 8h3Zm0 0s1.4-4.5 4-3.8c2 .6 1.4 3.8-1 3.8h-3Z" />
+  </Icon>
+);
+
+export const SwordsIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2" />
+    <path d="M9.5 6.5 18 3h3v3l-3.5 8.5M5 13l6 6M8 16l-4 4M5 21l-2-2" />
+  </Icon>
+);

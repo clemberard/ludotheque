@@ -31,7 +31,7 @@ export function playSummaries(plays: Play[]): Map<ID, GamePlaySummary> {
 export const isLent = (g: Pick<Game, 'loan'>) => !!g.loan && !g.loan.returnedAt;
 
 export type StatusFilter = Game['status'] | 'all';
-export type SortKey = 'name' | 'lastPlayed' | 'playCount' | 'purchaseDate' | 'added';
+export type SortKey = 'name' | 'lastPlayed' | 'playCount' | 'purchaseDate' | 'added' | 'rating' | 'priority';
 
 export interface LibraryFilters {
   q: string;
@@ -59,7 +59,7 @@ export const defaultFilters: LibraryFilters = {
 };
 
 const STATUSES: StatusFilter[] = ['owned', 'wishlist', 'sold', 'given', 'all'];
-const SORTS: SortKey[] = ['name', 'lastPlayed', 'playCount', 'purchaseDate', 'added'];
+const SORTS: SortKey[] = ['name', 'lastPlayed', 'playCount', 'purchaseDate', 'added', 'rating', 'priority'];
 
 const positive = (v: string | null) => {
   const n = Number(v);
@@ -101,6 +101,8 @@ export function filtersToParams(f: LibraryFilters): URLSearchParams {
 export function activeFilterCount(f: LibraryFilters): number {
   return [f.status !== defaultFilters.status, !!f.players, !!f.maxDuration, f.neverPlayed, f.lent].filter(Boolean).length;
 }
+
+const priorityRank = (g: Game) => ({ high: 0, medium: 1, low: 2 })[g.wish?.priority ?? 'medium'];
 
 function matchesQuery(g: Game, q: string): boolean {
   if (!q) return true;
@@ -154,6 +156,10 @@ export function filterGames(games: Game[], summaries: Map<ID, GamePlaySummary>, 
     lastPlayed: (a, b) => desc(last(a), last(b)) || byName(a, b),
     purchaseDate: (a, b) => desc(bought(a), bought(b)) || byName(a, b),
     added: (a, b) => desc(a.createdAt, b.createdAt) || byName(a, b),
+    // Mieux notés d'abord, les jeux sans note à la fin.
+    rating: (a, b) => (b.rating ?? 0) - (a.rating ?? 0) || byName(a, b),
+    // Liste d'envies : « Très envie » d'abord (sans priorité = « Envie »).
+    priority: (a, b) => priorityRank(a) - priorityRank(b) || byName(a, b),
   };
   return result.sort(sorters[f.sort]);
 }

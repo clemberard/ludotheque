@@ -1,4 +1,4 @@
-import { gameSchema, type Dataset, type Game, type GameMedium, type ID } from '../data/schema';
+import { gameSchema, type Dataset, type Game, type GameMedium, type ID, type WishPriority } from '../data/schema';
 import type { Op } from '../data/ops';
 import { dedupe, distinctValues, normalize } from '../lib/text';
 
@@ -22,6 +22,10 @@ export interface GameFormValues {
   purchaseDate: string;
   purchasePrice: string;
   purchasePlace: string;
+  wishPriority: '' | WishPriority;
+  wishPrice: string;
+  wishUrl: string;
+  rating: number;
   tags: string[];
   notes: string;
 }
@@ -48,6 +52,10 @@ export function emptyGameForm(baseGameId?: ID): GameFormValues {
     purchaseDate: '',
     purchasePrice: '',
     purchasePlace: '',
+    wishPriority: '',
+    wishPrice: '',
+    wishUrl: '',
+    rating: 0,
     tags: [],
     notes: '',
   };
@@ -75,6 +83,10 @@ export function gameToForm(g: Game): GameFormValues {
     purchaseDate: g.purchase?.date ?? '',
     purchasePrice: g.purchase?.price === undefined ? '' : String(g.purchase.price).replace('.', ','),
     purchasePlace: g.purchase?.place ?? '',
+    wishPriority: g.wish?.priority ?? '',
+    wishPrice: g.wish?.price === undefined ? '' : String(g.wish.price).replace('.', ','),
+    wishUrl: g.wish?.url ?? '',
+    rating: g.rating ?? 0,
     tags: g.tags ?? [],
     notes: g.notes ?? '',
   };
@@ -113,6 +125,8 @@ export function buildGame(v: GameFormValues, ctx: BuildContext): { game: Game } 
   }
   const price = num(v.purchasePrice);
   if (price !== undefined && (Number.isNaN(price) || price < 0)) errors.purchasePrice = 'Prix invalide.';
+  const wishPrice = num(v.wishPrice);
+  if (wishPrice !== undefined && (Number.isNaN(wishPrice) || wishPrice < 0)) errors.wishPrice = 'Prix invalide.';
 
   if (!v.name.trim()) errors.name = 'Le nom est obligatoire.';
   if (parsed.minPlayers && parsed.maxPlayers && parsed.minPlayers > parsed.maxPlayers) {
@@ -136,6 +150,8 @@ export function buildGame(v: GameFormValues, ctx: BuildContext): { game: Game } 
 
   const purchase = compact({ date: blank(v.purchaseDate), price, place: blank(v.purchasePlace) });
   const tags = dedupe(v.tags);
+  // Les infos d'envie ne servent que tant que le jeu est dans la liste d'envies.
+  const wish = v.status === 'wishlist' ? compact({ priority: v.wishPriority || undefined, price: wishPrice, url: blank(v.wishUrl) }) : {};
 
   const game: Game = compact({
     id: ctx.id,
@@ -157,6 +173,8 @@ export function buildGame(v: GameFormValues, ctx: BuildContext): { game: Game } 
     status: v.status,
     loan: video && v.format === 'digital' ? undefined : ctx.existing?.loan,
     purchase: Object.keys(purchase).length ? purchase : undefined,
+    wish: Object.keys(wish).length ? wish : undefined,
+    rating: v.rating >= 1 && v.rating <= 5 ? Math.round(v.rating) : undefined,
     tags: tags.length ? tags : undefined,
     notes: blank(v.notes),
     createdAt: ctx.existing?.createdAt ?? ctx.now,
@@ -169,8 +187,13 @@ export function buildGame(v: GameFormValues, ctx: BuildContext): { game: Game } 
     for (const issue of check.error.issues) {
       const field = issue.path[0];
       const key: keyof GameFormValues =
-        field === 'purchase' ? 'purchasePrice' : typeof field === 'string' && field in v ? (field as keyof GameFormValues) : 'name';
-      errors[key] ??= key === 'imageUrl' ? 'Adresse d’image invalide (doit commencer par https://).' : issue.message;
+        field === 'purchase' ? 'purchasePrice' : field === 'wish' ? (issue.path[1] === 'url' ? 'wishUrl' : 'wishPrice') : typeof field === 'string' && field in v ? (field as keyof GameFormValues) : 'name';
+      errors[key] ??=
+        key === 'imageUrl'
+          ? 'Adresse d’image invalide (doit commencer par https://).'
+          : key === 'wishUrl'
+            ? 'Lien invalide (doit commencer par https://).'
+            : issue.message;
     }
     return { errors };
   }
@@ -181,6 +204,12 @@ export function buildGame(v: GameFormValues, ctx: BuildContext): { game: Game } 
 
 export function saveGameOp(game: Game): Op {
   return { kind: 'upsert', collection: 'games', value: game };
+}
+
+/** Note rapide depuis la fiche : `undefined` retire la note. */
+export function rateGame(game: Game, rating: number | undefined, now: string): Game {
+  const { rating: _old, ...rest } = game;
+  return rating ? { ...rest, rating, updatedAt: now } : { ...rest, updatedAt: now };
 }
 
 export function lendGame(game: Game, to: string, since: string, now: string, playerId?: ID): Game {

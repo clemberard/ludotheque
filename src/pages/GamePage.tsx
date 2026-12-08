@@ -6,7 +6,9 @@ import { PlayRow } from '../components/PlayRow';
 import { Alert, Button, Field, Section } from '../components/ui';
 import { GamepadIcon, PlusIcon } from '../components/Icons';
 import { isLendable, mediumOf } from '../collection/medium';
-import { deleteBlocker, expansionsOf, lendGame, returnGame, saveGameOp, suggestions } from '../collection/games';
+import { deleteBlocker, expansionsOf, lendGame, rateGame, returnGame, saveGameOp, suggestions } from '../collection/games';
+import { priorityLabel } from '../collection/wishlist';
+import { StarRating } from '../components/StarRating';
 import { isLent, playSummaries } from '../collection/library';
 import type { Game } from '../data/schema';
 import { formatDate, nowISO, todayISO } from '../lib/dates';
@@ -152,6 +154,28 @@ function DeleteSection({ game }: { game: Game }) {
 
 // ----------------------------------------------------------------- Page
 
+/** Note : un geste suffit, sans passer par le formulaire. */
+function QuickRating({ game }: { game: Game }) {
+  const apply = useData((s) => s.apply);
+  const canEdit = useCanEdit();
+  const [error, setError] = useState<string>();
+  const rate = async (rating: number | undefined) => {
+    setError(undefined);
+    try {
+      await apply([saveGameOp(rateGame(game, rating, nowISO()))], rating ? `${game.name} noté ${rating}/5` : `Note retirée : ${game.name}`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  };
+  if (!canEdit && !game.rating) return null;
+  return (
+    <div className="mt-2">
+      <StarRating value={game.rating} onChange={canEdit ? (r) => void rate(r) : undefined} showLabel size={canEdit ? 'md' : 'sm'} />
+      {error && <p className="mt-1 text-xs text-red-700">{error}</p>}
+    </div>
+  );
+}
+
 export function GamePage() {
   const { id } = useParams();
   const games = useData((s) => s.data.games);
@@ -206,6 +230,7 @@ export function GamePage() {
           <p className="mt-1 text-sm text-stone-500">
             {[game.publisher, game.year].filter(Boolean).join(' · ') || (base ? `Extension de ${base.name}` : '')}
           </p>
+          {game.kind === 'base' && game.status !== 'wishlist' && <QuickRating game={game} />}
           <p className="mt-2 text-sm">
             {summary ? `${plural(summary.playCount, 'partie')} · dernière le ${formatDate(summary.lastPlayed!)}` : 'Jamais joué'}
           </p>
@@ -223,6 +248,25 @@ export function GamePage() {
           </div>
         </div>
       </header>
+
+      {game.status === 'wishlist' && (
+        <Section title="Envie">
+          <dl className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-3">
+            <Info label="Priorité">{priorityLabel[game.wish?.priority ?? 'medium']}</Info>
+            <Info label="Prix repéré">{formatPrice(game.wish?.price)}</Info>
+            {game.wish?.url && (
+              <Info label="Boutique">
+                <a href={game.wish.url} target="_blank" rel="noopener noreferrer" className="text-indigo-700 hover:underline">
+                  Voir le lien ↗
+                </a>
+              </Info>
+            )}
+          </dl>
+          <Link to="/envies" className="mt-4 inline-block text-sm font-medium text-indigo-700 hover:underline">
+            Partager ma liste d’envies
+          </Link>
+        </Section>
+      )}
 
       <Section title="Infos">
         <dl className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">

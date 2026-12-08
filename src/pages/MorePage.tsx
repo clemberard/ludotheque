@@ -1,10 +1,12 @@
 import { Link } from 'react-router-dom';
-import { ChevronRightIcon, SettingsIcon, ShuffleIcon, UsersIcon } from '../components/Icons';
+import { ChevronRightIcon, GiftIcon, SettingsIcon, ShuffleIcon, SwordsIcon, UsersIcon } from '../components/Icons';
 import { PageHeader } from '../components/PageHeader';
 
 const links = [
   { to: '/hasard', label: 'On joue à quoi ?', hint: 'Tirer un jeu au sort', icon: ShuffleIcon, tone: 'from-violet-500 to-indigo-500' },
   { to: '/joueurs', label: 'Joueurs', hint: 'Fiches et palmarès', icon: UsersIcon, tone: 'from-emerald-400 to-teal-500' },
+  { to: '/duel', label: 'Duel', hint: 'Le classement à deux', icon: SwordsIcon, tone: 'from-rose-400 to-orange-400' },
+  { to: '/envies', label: 'Liste d’envies', hint: 'À partager avec la famille', icon: GiftIcon, tone: 'from-pink-400 to-fuchsia-500' },
   { to: '/parametres', label: 'Paramètres', hint: 'Connexion, thème, sauvegarde', icon: SettingsIcon, tone: 'from-stone-400 to-stone-500' },
 ];
 
