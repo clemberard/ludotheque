@@ -161,7 +161,7 @@ export function Segmented<T extends string>({
           role="radio"
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
-          className={`press min-h-10 flex-1 rounded-xl px-3.5 py-1.5 text-sm font-semibold whitespace-nowrap sm:flex-none ${
+          className={`press min-h-10 min-w-0 flex-1 rounded-xl px-2 py-1.5 text-sm leading-tight font-semibold text-balance sm:flex-none sm:px-3.5 sm:whitespace-nowrap ${
             value === o.value ? 'bg-card text-stone-900 shadow-card' : 'text-stone-500 hover:text-stone-900'
           }`}
         >
