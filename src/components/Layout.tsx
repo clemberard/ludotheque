@@ -3,6 +3,7 @@ import type { ComponentType, SVGProps } from 'react';
 import { ChartIcon, DiceIcon, LibraryIcon, MenuIcon, PlusIcon, SettingsIcon, ShuffleIcon, UsersIcon } from './Icons';
 import { StatusBanner, UpdateBanner } from './StatusBanner';
 import { SyncBadge } from './SyncBadge';
+import { UndoToast } from './UndoToast';
 import { useData } from '../store/useData';
 
 interface NavItem {
@@ -93,6 +94,8 @@ export function Layout() {
           <Outlet />
         </main>
       </div>
+
+      <UndoToast />
 
       {/* Barre d'onglets (mobile) */}
       <nav className="fixed inset-x-0 bottom-0 z-10 border-t border-stone-200 bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">

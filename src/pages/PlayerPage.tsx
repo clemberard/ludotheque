@@ -1,15 +1,98 @@
 import { useMemo } from 'react';
-import { Link, Navigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { useData } from '../store/useData';
 import { PlayerAvatar } from '../components/PlayerAvatar';
 import { PlayRow } from '../components/PlayRow';
-import { Section } from '../components/ui';
+import { Section, SelectField } from '../components/ui';
 import { StatTile } from '../components/charts/StatTile';
 import { BarList } from '../components/charts/BarList';
 import { playerStats } from '../stats/players';
 import { percent } from '../stats/common';
+import { headToHead, opponents } from '../stats/records';
+import type { Game, Play, Player } from '../data/schema';
 import { formatDate } from '../lib/dates';
 import { plural } from '../lib/format';
+
+function HeadToHeadSection({ player, plays, games, players }: { player: Player; plays: Play[]; games: Game[]; players: Player[] }) {
+  const [params, setParams] = useSearchParams();
+  const others = useMemo(() => opponents(player.id, plays, players), [player.id, plays, players]);
+  const requested = params.get('contre');
+  const other = others.find((o) => o.player.id === requested)?.player ?? others[0]?.player;
+  const h = useMemo(() => (other ? headToHead(player.id, other.id, plays, games) : undefined), [player.id, other, plays, games]);
+
+  if (!other || !h) return null;
+
+  const decided = h.aWins + h.bWins;
+  return (
+    <Section title="Face-à-face" description="Les parties jouées ensemble. Le coopératif est compté à part.">
+      <SelectField
+        label="Contre"
+        value={other.id}
+        onChange={(e) => setParams({ contre: e.target.value }, { replace: true })}
+        className="mb-4 max-w-xs"
+      >
+        {others.map((o) => (
+          <option key={o.player.id} value={o.player.id}>
+            {o.player.name} ({plural(o.count, 'partie')})
+          </option>
+        ))}
+      </SelectField>
+
+      {h.versusPlayed > 0 ? (
+        <>
+          <div className="mb-2 flex items-center justify-between gap-3 text-sm">
+            <span className="flex items-center gap-2 font-medium">
+              <PlayerAvatar player={player} className="size-7 text-xs" />
+              {player.name}
+            </span>
+            <span className="text-2xl font-semibold tabular-nums">
+              {h.aWins} – {h.bWins}
+            </span>
+            <span className="flex items-center gap-2 font-medium">
+              {other.name}
+              <PlayerAvatar player={other} className="size-7 text-xs" />
+            </span>
+          </div>
+          {decided > 0 && (
+            <div className="mb-3 flex h-2 overflow-hidden rounded-full bg-stone-100" aria-hidden="true">
+              <div className="bg-indigo-600" style={{ width: `${(h.aWins / decided) * 100}%` }} />
+              <div className="flex-1 bg-amber-500" />
+            </div>
+          )}
+          <p className="text-sm text-stone-600">
+            {plural(h.versusPlayed, 'partie')} compétitive{h.versusPlayed > 1 ? 's' : ''} ou en équipes
+            {h.others > 0 ? `, dont ${h.others} sans vainqueur entre les deux (autre gagnant ou même équipe)` : ''}.
+            {h.aBetterScore + h.bBetterScore > 0 &&
+              ` Meilleur score : ${player.name} ${h.aBetterScore} fois, ${other.name} ${h.bBetterScore} fois.`}
+          </p>
+          {h.byGame.length > 1 && (
+            <ul className="mt-3 divide-y divide-stone-100 text-sm">
+              {h.byGame.map((g) => (
+                <li key={g.game.id}>
+                  <Link to={`/jeux/${g.game.id}`} className="flex items-center justify-between gap-3 py-1.5 hover:text-indigo-700">
+                    <span className="min-w-0 truncate">{g.game.name}</span>
+                    <span className="shrink-0 tabular-nums">
+                      <strong>{g.aWins}</strong> – <strong>{g.bWins}</strong>
+                      <span className="text-stone-500"> · {plural(g.played, 'partie')}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      ) : (
+        <p className="text-sm text-stone-500">Aucune partie compétitive ensemble.</p>
+      )}
+      {h.coopPlayed > 0 && (
+        <p className="mt-3 text-sm text-stone-600">
+          Ensemble en coopératif : {plural(h.coopWins, 'victoire')} sur {plural(h.coopPlayed, 'partie')} ({percent(h.coopRate)}).
+        </p>
+      )}
+      {h.lastPlayed && <p className="mt-1 text-xs text-stone-500">Dernière partie ensemble le {formatDate(h.lastPlayed)}.</p>}
+    </Section>
+  );
+}
 
 export function PlayerPage() {
   const { id } = useParams();
@@ -96,6 +179,8 @@ export function PlayerPage() {
           )}
         </Section>
       </div>
+
+      <HeadToHeadSection player={player} plays={plays} games={games} players={players} />
 
       <Section title="Dernières parties">
         {recent.length ? (

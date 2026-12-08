@@ -13,11 +13,15 @@ Pensée **mobile first**, installable en PWA et hébergée sur GitHub Pages, san
   Le formulaire peut aussi s'enchaîner en série (« Enregistrer et ajouter un autre »).
 - **Parties** : modes compétitif, coop et équipes, scores, gagnants détectés automatiquement, durée, lieu, notes et photos compressées côté client.
   Un bouton « Rejouer » préremplit une nouvelle partie à partir d'une ancienne.
-- **Joueurs** : fiche par joueur avec ses parties, ses victoires, son taux de victoire et ses jeux préférés.
-- **Statistiques** : jeux les plus joués, « la honte de l'étagère » (jeux jamais joués), coût par partie, parties par mois, heatmap calendrier et séries de semaines.
+  Historique avec recherche et filtres (joueur, jeu, mode, lieu, période), gardés dans l'URL.
+- **Joueurs** : fiche par joueur avec ses parties, ses victoires, son taux de victoire, ses jeux préférés et un face-à-face contre chaque adversaire.
+- **Statistiques** : jeux les plus joués, « la honte de l'étagère » (jeux jamais joués), coût par partie, parties par mois, heatmap calendrier, séries de semaines, records de score par jeu et défi 10×10.
+  Un **bilan de l'année** résume chaque année : jeux phares, découvertes, temps forts, compagnons de jeu, achats.
 - **« On joue à quoi ? »** : tirage d'un jeu selon le nombre de joueurs, le temps disponible et les tags. Le tirage favorise les jeux peu ou pas joués.
 - **PWA et mode sombre** : installable sur téléphone, avec un cache hors ligne.
 - **Sauvegarde** : export et import de toutes les données en un fichier JSON.
+- **Export CSV** pour les tableurs (jeux, parties, scores par joueur), y compris pour une liste de parties filtrée.
+- **Annulation** : après la suppression d'un jeu, d'une partie ou d'un joueur, un bandeau « Annuler » permet de revenir en arrière pendant quelques secondes.
 
 ## Stockage des données
 

@@ -70,3 +70,22 @@ export function touchedCollections(ops: Op[]): CollectionName[] {
 export function serialize(value: unknown): string {
   return JSON.stringify(value, null, 2) + '\n';
 }
+
+/**
+ * Ops qui annulent `ops` appliquées sur `data` (l'état AVANT application) :
+ * un élément qui existait retrouve sa valeur d'origine, un élément créé est supprimé.
+ */
+export function inverseOps(data: Dataset, ops: Op[]): Op[] {
+  const seen = new Set<string>();
+  const inverse: Op[] = [];
+  for (const op of ops) {
+    const id = op.kind === 'upsert' ? op.value.id : op.id;
+    const key = `${op.collection}:${id}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const before = (data[op.collection] as Item[]).find((item) => item.id === id);
+    if (before) inverse.push({ kind: 'upsert', collection: op.collection, value: before } as Op);
+    else if (op.kind === 'upsert') inverse.push({ kind: 'delete', collection: op.collection, id });
+  }
+  return inverse;
+}

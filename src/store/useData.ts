@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import type { DataStore, SyncStatus } from '../data/DataStore';
 import type { Dataset } from '../data/schema';
 import { CURRENT_SCHEMA_VERSION } from '../data/schema';
-import { applyOps, type Op } from '../data/ops';
+import { applyOps, inverseOps, type Op } from '../data/ops';
 import { DataValidationError } from '../data/validate';
 import { LocalStore } from '../data/localStore';
 import { demoDataset } from '../data/demoData';
@@ -23,13 +23,29 @@ interface DataState {
   /** Détails d'une erreur de validation : fichier et problèmes. */
   validation?: { file: string; issues: string[] };
   sync: SyncStatus;
+  /** Dernière suppression, annulable quelques secondes (bandeau « Annuler »). */
+  undo?: UndoEntry;
   init: () => Promise<void>;
   connect: (config: GithubConfig) => Promise<void>;
   disconnect: () => Promise<void>;
-  apply: (ops: Op[], message: string) => Promise<void>;
+  /** `undoLabel` : la modification peut être annulée depuis le bandeau (ex. « Partie supprimée »). */
+  apply: (ops: Op[], message: string, options?: { undoLabel?: string }) => Promise<void>;
+  /** Annule la dernière modification annulable. */
+  undoLast: () => Promise<void>;
+  dismissUndo: () => void;
   retrySync: () => Promise<void>;
   discardPending: () => Promise<void>;
 }
+
+export interface UndoEntry {
+  /** Change à chaque modification annulable (relance le minuteur du bandeau). */
+  id: number;
+  label: string;
+  ops: Op[];
+  message: string;
+}
+
+let undoCounter = 0;
 
 const emptyDataset: Dataset = { games: [], plays: [], players: [], meta: { schemaVersion: CURRENT_SCHEMA_VERSION } };
 
@@ -93,22 +109,37 @@ export const useData = create<DataState>((set, get) => ({
 
   async connect(config) {
     saveConfig(config);
-    set({ config, store: createStore(config), data: emptyDataset, sync: { state: 'idle', pending: 0 } });
+    set({ undo: undefined, config, store: createStore(config), data: emptyDataset, sync: { state: 'idle', pending: 0 } });
     await get().init();
   },
 
   async disconnect() {
     clearConfig();
-    set({ config: undefined, store: demoStore, data: emptyDataset, sync: { state: 'idle', pending: 0 } });
+    set({ undo: undefined, config: undefined, store: demoStore, data: emptyDataset, sync: { state: 'idle', pending: 0 } });
     await get().init();
   },
 
-  async apply(ops, message) {
+  async apply(ops, message, options) {
     const { status, store, data } = get();
     if (status !== 'ready') throw new Error('Les données sont en lecture seule : modification impossible.');
+    // Toute nouvelle modification remplace l'annulation proposée : on n'annule que la dernière.
+    const undo = options?.undoLabel
+      ? { id: ++undoCounter, label: options.undoLabel, ops: inverseOps(data, ops), message: `Annulation : ${message}` }
+      : undefined;
     // Mise à jour optimiste de l'affichage, puis persistance (ou mise en file d'attente).
-    set({ data: applyOps(data, ops) });
+    set({ data: applyOps(data, ops), undo });
     await store.apply(ops, message);
+  },
+
+  async undoLast() {
+    const { undo, apply } = get();
+    if (!undo) return;
+    set({ undo: undefined });
+    if (undo.ops.length) await apply(undo.ops, undo.message);
+  },
+
+  dismissUndo() {
+    set({ undo: undefined });
   },
 
   async retrySync() {

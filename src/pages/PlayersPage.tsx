@@ -119,7 +119,9 @@ export function PlayersPage() {
 
   const remove = async (player: Player) => {
     try {
-      await apply([{ kind: 'delete', collection: 'players', id: player.id }], `Joueur supprimé : ${player.name}`);
+      await apply([{ kind: 'delete', collection: 'players', id: player.id }], `Joueur supprimé : ${player.name}`, {
+        undoLabel: `${player.name} supprimé.`,
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     }

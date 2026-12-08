@@ -12,6 +12,7 @@ import { PlayFormPage } from './pages/PlayFormPage';
 import { PlayPage } from './pages/PlayPage';
 // Chargée à la demande : Recharts est lourd, inutile pour saisir une partie.
 const StatsPage = lazy(() => import('./pages/StatsPage').then((m) => ({ default: m.StatsPage })));
+const YearReviewPage = lazy(() => import('./pages/YearReviewPage').then((m) => ({ default: m.YearReviewPage })));
 import { PlayersPage } from './pages/PlayersPage';
 import { PlayerPage } from './pages/PlayerPage';
 import { SettingsPage } from './pages/SettingsPage';
@@ -41,6 +42,14 @@ export default function App() {
           element={
             <Suspense fallback={<p className="text-sm text-stone-500">Chargement…</p>}>
               <StatsPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="stats/bilan"
+          element={
+            <Suspense fallback={<p className="text-sm text-stone-500">Chargement…</p>}>
+              <YearReviewPage />
             </Suspense>
           }
         />
